@@ -53,7 +53,7 @@ test('archived, private, forked, profile, excluded and brief-linked repositories
     repo('rmems/forked', { fork: true }),
     repo('rmems/.github'),
     repo('rmems/rmems.github.io'),
-    repo('rmems/combine-for-AI'),
+    repo('rmems/peira'),
     repo('rmems/raulcardenasmontoya.me'),
     repo('rmems/engram-parser'),
     repo('Limen-Neural/nir-rs'),
@@ -65,7 +65,7 @@ test('archived, private, forked, profile, excluded and brief-linked repositories
 });
 
 test('the repositories #57 holds back until they have results are never listed', () => {
-  for (const name of ['rmems/combine-for-AI', 'rmems/blackwell-kernel-lab', 'rmems/silicon-bridge', 'rmems/Limen-Capital']) {
+  for (const name of ['rmems/peira', 'rmems/blackwell-kernel-lab', 'rmems/silicon-bridge', 'rmems/Limen-Capital']) {
     assert.match(EXCLUDED_REPOS[name], /RM-2267/);
   }
   const listed = listableRepos(snapshot.repos, briefLinksFrom(projectsSource)).map((r) => r.fullName);
@@ -196,3 +196,4 @@ test('the loader falls back to the snapshot and /work/ shows the dated index bel
   assert.match(read('package.json'), /"check:links": "node scripts\/check-repo-links\.mjs"/);
   assert.match(read('CONTENT.md'), /build-github-snapshot\.mjs/);
 });
+
