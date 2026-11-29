@@ -356,7 +356,7 @@ test('the Grok-1/SAAQ brief is a long-term programme with public links and no cl
   assert.match(brief, /'Active research, long-term'/);
   assert.match(brief, /there is no validated result yet/);
   assert.match(brief, /The formulation is still being searched for\./);
-  for (const repo of ['corinth-canal', 'xai-dissect', 'magere-brug', 'combine-for-AI']) {
+  for (const repo of ['corinth-canal', 'xai-dissect', 'magere-brug', 'peira']) {
     assert.match(brief, new RegExp(`href: 'https://github\\.com/rmems/${repo}'`), repo);
   }
   assert.match(brief, /href: 'https:\/\/huggingface\.co\/collections\/rmems\/grok-1-dissection-and-ternary-packing-/);
@@ -616,8 +616,6 @@ test('the homepage hero hosts the live demo static-first and traces it to its cr
   const page = read('src/pages/index.astro');
   const island = read('src/components/NeuromorphicDemo.astro');
   const styles = read('src/styles/hero.css');
-  const telemetry = read('src/components/DemoTelemetry.astro');
-  const enhance = read('src/runtime/enhance-demo.ts');
 
   // The hero copy stays in the page and is the first thing in the island.
   assert.match(page, /<NeuromorphicDemo compact journal>\s*<div class="hero-heading" slot="heading">/);
@@ -642,7 +640,10 @@ test('the homepage hero hosts the live demo static-first and traces it to its cr
   assert.match(styles, /\.hero-mesh-stage \{[^}]*aspect-ratio: 1 \/ 1;/);
   assert.match(styles, /\.hero-mesh \.demo-surface\[hidden\] \{\s*display: block;\s*visibility: hidden;/);
   assert.match(styles, /\.hero-mesh \.demo-surface:not\(\[hidden\]\) \+ \.hero-mesh-static \{ visibility: hidden; \}/);
+});
 
+test('the homepage hero mesh has room to display pulses', () => {
+  const styles = read('src/styles/hero.css');
   // RM-2354: the mesh column is at least 480 px wide at 1440 px, so the
   // 1/4-speed pulses have room to read. Dimensions below come from the
   // stylesheet tokens, each parsed where it lives, so the two computations
@@ -685,7 +686,12 @@ test('the homepage hero hosts the live demo static-first and traces it to its cr
   assert.equal(insetWidth, 1 - 2 * insetLeft, 'the inset is symmetric');
   const journalMeshPx = (shellMax - GUTTER_PX) * (journalFr[1] / (journalFr[0] + journalFr[1])) * insetWidth;
   assert.ok(journalMeshPx >= 480, `the journal drawing is ≥ 480 px at 1440 px (it is ${journalMeshPx.toFixed(1)} px)`);
+});
 
+test('the homepage hero labels its simulation and links its provenance', () => {
+  const island = read('src/components/NeuromorphicDemo.astro');
+  const styles = read('src/styles/hero.css');
+  const telemetry = read('src/components/DemoTelemetry.astro');
   // Provenance: runtime-bound origin label, static crate links, evidence kept apart.
   assert.match(island, /simulating in this browser/);
   // The caption states the replay rate from the renderer's own constants, and
@@ -721,7 +727,14 @@ test('the homepage hero hosts the live demo static-first and traces it to its cr
   assert.match(island, /href="\/labs\/"/);
   assert.match(island, /href="\/protocol\/"/);
   assert.match(island, /CUDA and FPGA results are <a href="\/evidence\/">recorded separately<\/a> and never run in this browser/);
+});
 
+test('the homepage hero gates rendering and connects its controls', () => {
+  const page = read('src/pages/index.astro');
+  const island = read('src/components/NeuromorphicDemo.astro');
+  const styles = read('src/styles/hero.css');
+  const telemetry = read('src/components/DemoTelemetry.astro');
+  const enhance = read('src/runtime/enhance-demo.ts');
   // Viewport gating follows the mesh and the panel, not the whole hero.
   assert.match(island, /<figure class="hero-mesh" data-demo-viewport>/);
   assert.match(telemetry, /data-demo-viewport/);
@@ -1143,7 +1156,7 @@ test('the about page is first person and the main pages carry their own meta des
   assert.match(about, /import '\.\.\/styles\/about\.css';/);
   const headings = [...about.matchAll(/<h2>([^<]+)<\/h2>/g)].map((match) => match[1]);
   assert.deepEqual(headings, ['Why I build AI', 'What I build', 'Education', 'Tools and contact']);
-  assert.match(about, /description=\{`\$\{site\.fullName\} is an AI engineer in San Marcos, Texas/);
+  assert.match(about, /description=\{`\$\{site\.fullName\} is an AI engineer building/);
   assert.match(about, /Western Governors University, expected September 2027/);
   assert.match(about, /Texas State University \(Electrical Engineering, Spring 2026\), Concordia University Texas \(Computer Science, Fall 2025\), and Austin Community College \(2019–2020 and 2024–2025\)/);
   assert.doesNotMatch(about, /Concordia Texas University|2023/);
@@ -1198,4 +1211,5 @@ test('the manifesto page publishes the full essay with typographic apostrophes, 
   // Homepage remains untouched by manifesto copy.
   assert.doesNotMatch(home, /concussion|doomer|Jacob Coxon/i);
 });
+
 
