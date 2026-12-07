@@ -32,7 +32,7 @@ jobs:
           components: rustfmt, clippy
       - name: Use Node.js
         # v4.4.0
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22.12.0
           cache: npm
@@ -47,7 +47,7 @@ jobs:
       - name: Enforce browser dependency policy
         run: node scripts/verify-browser-dependencies.mjs
       - name: Install pinned wasm-bindgen CLI
-        uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2
+        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
         with:
           tool: wasm-bindgen@0.2.126
       - name: Provision stable Chrome for browser smoke coverage
@@ -84,7 +84,7 @@ jobs:
           components: llvm-tools-preview
 
       - name: Install cargo-llvm-cov
-        uses: taiki-e/install-action@75a7c0f87bd666af3cdb75c5b9e9d03ab6044e6f # v2
+        uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
         with:
           tool: cargo-llvm-cov
 
@@ -100,7 +100,7 @@ jobs:
             --output-path coverage/rust.lcov
 
       - name: Use Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22.12.0
           cache: npm
@@ -191,7 +191,7 @@ jobs:
 
       - name: Upload coverage to Qlty
         if: steps.qlty_coverage.outputs.enabled == 'true'
-        uses: qltysh/qlty-action/coverage@a46e29cfd54065ae8a2c6b1fd3446aed1b1a4257 # v2.8.0
+        uses: qltysh/qlty-action/coverage@56bee2d751c94b7bd8de22f64c9b5f398048e13f # v2.8.1
         with:
           oidc: ${{ steps.qlty_coverage.outputs.use_oidc == 'true' }}
           token: ${{ secrets.QLTY_COVERAGE_TOKEN }}
