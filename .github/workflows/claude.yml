@@ -1,4 +1,5 @@
-# Claude Code on GitHub: reply to `@claude` mentions on issues, PRs and reviews.
+# Claude Code on GitHub: reply to `@claude` mentions on issues and same-repository PRs.
+# Fork PR mentions are unsupported; the action refuses them before invoking Claude.
 #
 # Runs through the Claude GitHub App, so comments and issues it creates are
 # authored by `claude[bot]`, not by a personal account.
@@ -77,7 +78,7 @@ jobs:
       - name: Use Node.js
         if: github.event_name == 'issues' || (github.event_name == 'issue_comment' && !github.event.issue.pull_request)
         # v4.4.0
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22.12.0
           cache: npm
@@ -89,9 +90,11 @@ jobs:
         run: npm ci --ignore-scripts
 
       - name: Run Claude
-        uses: anthropics/claude-code-action@c84e279f859e2591391e95bd309286eb111c345f # v1.0.284
+        uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1.0.298
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Keep fork checkouts disabled while the action has repository credentials.
+          allow_fork_prs: "false"
           # `gh pr view` and `gh pr edit` let @claude read and update a pull
           # request's title and body; neither runs code from the PR branch.
           # Issue commands, plus the exact `npm run build` but only outside pull
