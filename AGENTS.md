@@ -27,7 +27,7 @@ backed by a small Rust crate (`crates/neuromorphic-adapter`). It deploys to GitH
 
 ## Toolchain
 
-- Node: `engines` `^20.19.0 || >=22.12.0`; CI uses **22.12.0**. Install with `npm ci` (lockfile committed).
+- Node: `engines` `>=22.23.4`; CI uses **22.23.4**. Install with `npm ci` (lockfile committed).
 - Rust **1.99.0** with target `wasm32-unknown-unknown` (crate `rust-toolchain.toml`, quality.yml),
   plus rustfmt and clippy.
 - `wasm-bindgen-cli` **0.2.126** (`cargo install wasm-bindgen-cli --version 0.2.126 --locked`).
