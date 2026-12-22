@@ -17,8 +17,8 @@ export class WasmAdapter {
      * ([`TopologySpec::V7`]); `[8]` and `[8, mode]` on the 64-neuron one
      * ([`TopologySpec::V8`]).
      */
-    static init(seed: bigint, config: Uint8Array): WasmAdapter;
-    input(sequence: bigint, samples: Float32Array): void;
+    static init(seed: bigint, config: Uint8Array | number[]): WasmAdapter;
+    input(sequence: bigint, samples: Float32Array | number[]): void;
     state(): WasmState;
     step(): WasmState;
     /**
@@ -138,8 +138,8 @@ export interface InitOutput {
     readonly wasmtopology_topology_weights: (a: number) => any;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
-    readonly __externref_table_dealloc: (a: number) => void;
     readonly __wbindgen_free: (a: number, b: number, c: number) => void;
+    readonly __externref_table_dealloc: (a: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

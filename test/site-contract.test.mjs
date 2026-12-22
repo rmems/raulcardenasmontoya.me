@@ -813,7 +813,7 @@ test('the browser adapter keeps corpus-ipc on its no-default surface without Zer
 
   // The protocol decode path is a labs-only cargo feature.
   assert.match(cargoToml, /^protocol = \["dep:serde_json", "dep:sha2"\]$/m);
-  assert.match(cargoToml, /^sha2 = \{ version = "=0\.10\.9", default-features = false, optional = true \}$/m);
+  assert.match(cargoToml, /^sha2 = \{ version = "=0\.11\.3", default-features = false, optional = true \}$/m);
   assert.match(profiles, /features: Object\.freeze\(\['nir', 'protocol', 'plasticity'\]\)/);
   assert.match(profiles, /excludedDirectDependencies: Object\.freeze\(\['nir-rs', 'serde', 'serde_json', 'sha2', 'plasticity-lab', 'limbic-critic'\]\)/);
   assert.match(read('src/protocol/provenance.ts'), /'\/wasm\/neuromorphic-adapter-labs\/neuromorphic_adapter\.js'/);
@@ -932,7 +932,7 @@ test('quality CI validates the locked Rust/WASM adapter before the frontend cont
   assert.match(workflow, /cargo clippy --manifest-path crates\/neuromorphic-adapter\/Cargo\.toml --locked --all-targets -- -D warnings/);
   assert.match(workflow, /cargo test --manifest-path crates\/neuromorphic-adapter\/Cargo\.toml --locked/);
   assert.match(workflow, /cargo check --manifest-path crates\/neuromorphic-adapter\/Cargo\.toml --locked --target wasm32-unknown-unknown/);
-  assert.match(workflow, /taiki-e\/install-action@[0-9a-f]{40}[^\n]*\n {8}with:\n {10}tool: wasm-bindgen@0\.2\.126/);
+  assert.match(workflow, /taiki-e\/install-action@[0-9a-f]{40}[^\n]*\n {8}with:\n {10}tool: wasm-bindgen@0\.2\.130/);
   assert.match(workflow, /cargo llvm-cov \\\s+--manifest-path crates\/neuromorphic-adapter\/Cargo\.toml \\\s+--all-targets \\\s+--all-features \\/);
   assert.match(workflow, /browser-actions\/setup-chrome@[0-9a-f]{40}/);
   assert.match(workflow, /chrome-version: stable/);
@@ -942,7 +942,7 @@ test('quality CI validates the locked Rust/WASM adapter before the frontend cont
   assert.match(packageJson, /"validate": "npm test && npm run lint && npm run typecheck && npm run build && npm run validate:rust && npm run test:wasm-adapter && npm run test:wasm-web-pkg && npm run test:wasm-browser && npm run test:layout"/);
   assert.match(readme, /Rust 1\.99\.0/);
   assert.match(readme, /wasm32-unknown-unknown/);
-  assert.match(readme, /wasm-bindgen-cli 0\.2\.126/);
+  assert.match(readme, /wasm-bindgen-cli 0\.2\.130/);
 });
 
 test('primary navigation lists Labs between Evidence and About', () => {

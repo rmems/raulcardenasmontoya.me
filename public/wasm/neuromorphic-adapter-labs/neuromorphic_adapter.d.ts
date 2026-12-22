@@ -17,8 +17,8 @@ export class WasmAdapter {
      * ([`TopologySpec::V7`]); `[8]` and `[8, mode]` on the 64-neuron one
      * ([`TopologySpec::V8`]).
      */
-    static init(seed: bigint, config: Uint8Array): WasmAdapter;
-    input(sequence: bigint, samples: Float32Array): void;
+    static init(seed: bigint, config: Uint8Array | number[]): WasmAdapter;
+    input(sequence: bigint, samples: Float32Array | number[]): void;
     state(): WasmState;
     step(): WasmState;
     /**
@@ -234,7 +234,7 @@ export class WasmTopology {
  * Verify, decode, and validate one recorded envelope. Throws a
  * `ProtocolFixtureError` whose `code` is a [`ProtocolErrorCode`] string.
  */
-export function inspectProtocolFixture(bytes: Uint8Array, expected_sha256: string, expected_variant: string): WasmProtocolInspection;
+export function inspectProtocolFixture(bytes: Uint8Array | number[], expected_sha256: string, expected_variant: string): WasmProtocolInspection;
 
 /**
  * The pre-parse byte limit, so the browser can bound fixture reads with the
@@ -321,8 +321,11 @@ export interface InitOutput {
     readonly wasmprotocolinspection_trace_last_spike_times: (a: number) => any;
     readonly wasmprotocolinspection_trace_values: (a: number) => any;
     readonly wasmprotocolinspection_variant: (a: number) => [number, number];
+    readonly wasmprotocolinspection_wire_current: (a: number) => number;
+    readonly wasmprotocolinspection_wire_min_supported: (a: number) => number;
     readonly wasmprotocolinspection_wire_version: (a: number) => number;
     readonly wasmstate_completed_step: (a: number) => bigint;
+    readonly wasmstate_contract_version: (a: number) => number;
     readonly wasmstate_encoded_spike_channels: (a: number) => number;
     readonly wasmstate_encoded_spike_count: (a: number) => number;
     readonly wasmstate_encoded_spike_total: (a: number) => bigint;
@@ -330,6 +333,7 @@ export interface InitOutput {
     readonly wasmstate_encoder_mode: (a: number) => number;
     readonly wasmstate_encoder_name: (a: number) => [number, number];
     readonly wasmstate_error_status: (a: number) => [number, number];
+    readonly wasmstate_last_sequence: (a: number) => bigint;
     readonly wasmstate_membrane_potentials: (a: number) => any;
     readonly wasmstate_protocol_wire_version: (a: number) => number;
     readonly wasmstate_seed: (a: number) => bigint;
@@ -360,17 +364,13 @@ export interface InitOutput {
     readonly wasmtopology_topology_targets: (a: number) => any;
     readonly wasmtopology_topology_weight_bits: (a: number) => any;
     readonly wasmtopology_topology_weights: (a: number) => any;
-    readonly wasmstate_contract_version: (a: number) => number;
-    readonly wasmstate_last_sequence: (a: number) => bigint;
-    readonly wasmprotocolinspection_wire_current: (a: number) => number;
-    readonly wasmprotocolinspection_wire_min_supported: (a: number) => number;
     readonly __wbindgen_exn_store: (a: number) => void;
     readonly __externref_table_alloc: () => number;
     readonly __wbindgen_externrefs: WebAssembly.Table;
     readonly __wbindgen_malloc: (a: number, b: number) => number;
+    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
     readonly __wbindgen_realloc: (a: number, b: number, c: number, d: number) => number;
     readonly __externref_table_dealloc: (a: number) => void;
-    readonly __wbindgen_free: (a: number, b: number, c: number) => void;
     readonly __wbindgen_start: () => void;
 }
 

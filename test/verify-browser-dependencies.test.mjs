@@ -279,5 +279,5 @@ test('the policy script checks every profile and labels failures by profile', as
   assert.match(build, /'--target-dir',\s*pkg\.targetDirectory/);
   assert.match(build, /executableFromEnvironment\('WASM_BINDGEN_BIN'\)/);
   assert.match(build, /\(metadata\.mode & 0o022\) !== 0 \|\| \(metadata\.mode & 0o111\) === 0/);
-  assert.match(build, /'wasm-bindgen 0\.2\.126'/);
+  assert.match(build, /'wasm-bindgen 0\.2\.130'/);
 });
