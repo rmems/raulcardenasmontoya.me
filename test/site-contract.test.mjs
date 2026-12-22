@@ -542,7 +542,7 @@ test('supported Node versions match the locked build tooling', () => {
   const readme = read('README.md');
 
   assert.equal(packageJson.engines.node, '>=22.23.4');
-  assert.match(readme, /20\.19\+.*22\.12\+/);
+  assert.match(readme, /Node 22\.23\.4 or newer/);
 });
 
 test('visual foundations use accessible tokens and honor reduced motion', () => {
