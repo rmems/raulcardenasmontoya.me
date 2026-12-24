@@ -264,13 +264,15 @@ test('sitemap diagnostics require one location per entry', () => {
     ['/sitemap-0.xml', 'url', /<\/url><url>/, ''],
   ];
   for (const [file, entry, duplicatePattern, replacement] of cases) {
-    const xml = read(file);
+    const source = read(file);
+    const xml = entry === 'url' ? source.replace(duplicatePattern, '</url>\n  <url>') : source;
     const diagnostic = { message: file + ' ' + entry + ' must contain exactly one sitemap loc' };
     const copies = [
       xml.replace(/<loc>[^<]+<\/loc>/, ''),
       xml.replace(duplicatePattern, replacement),
     ];
     for (const copy of copies) {
+      assert.notEqual(copy, xml, file + ' mutation must change the fixture');
       assert.throws(() => checkSitemaps(path => path === file ? copy : read(path)), diagnostic);
     }
   }
