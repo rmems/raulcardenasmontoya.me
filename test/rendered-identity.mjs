@@ -261,11 +261,15 @@ test('sitemap diagnostics exclude entries or locations that override the namespa
 test('sitemap diagnostics require one location per entry', () => {
   const cases = [
     ['/sitemap-index.xml', 'sitemap', /(<loc>[^<]+<\/loc>)/, '$1$1'],
-    ['/sitemap-0.xml', 'url', /<\/url><url>/, ''],
+    ['/sitemap-0.xml', 'url', /<\/url>[ \t\r\n]*<url>/, ''],
   ];
   for (const [file, entry, duplicatePattern, replacement] of cases) {
     const source = read(file);
-    const xml = entry === 'url' ? source.replace(duplicatePattern, '</url>\n  <url>') : source;
+    const formattedBoundary = '</url>\n  <url>';
+    const xml = entry === 'url' ? source.replace(duplicatePattern, formattedBoundary) : source;
+    if (entry === 'url') {
+      assert.equal(xml.match(duplicatePattern)?.[0], formattedBoundary, 'mutation must target the formatted first boundary');
+    }
     const diagnostic = { message: file + ' ' + entry + ' must contain exactly one sitemap loc' };
     const copies = [
       xml.replace(/<loc>[^<]+<\/loc>/, ''),
