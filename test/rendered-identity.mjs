@@ -44,7 +44,9 @@ function checkPage(route, html) {
   check('title brand', text(one('head title')).split(' · ')[0], `${site.fullName} — ${site.title}`);
   check('og:site_name', one('meta[property="og:site_name"]').attributes.content, site.fullName);
   check('og:url', one('meta[property="og:url"]').attributes.content, origin + route);
-  check('canonical', one('link[rel="canonical"]').attributes.href, origin + route);
+  const canonical = one('link[rel="canonical"]');
+  check('canonical parent', canonical.parent?.name, 'head');
+  check('canonical', canonical.attributes.href, origin + route);
   for (const meta of all(page, 'meta')) {
     if (/^(robots|googlebot|bingbot)$/i.test(meta.attributes.name)) {
       assert.doesNotMatch(meta.attributes.content, /\b(noindex|none)\b/i, `${route} robots`);
@@ -99,10 +101,12 @@ function checkRobots(robots) {
 function checkSitemaps(readArtifact) {
   const locations = (path, rootName, entryName) => {
     const document = parse(readArtifact(path));
+    const root = document.children.find(node => node.name === rootName);
+    assert.ok(root?.attributes.xmlns === 'http://www.sitemaps.org/schemas/sitemap/0.9',
+      path + ' sitemap namespace');
     return all(document, 'loc').filter(location => {
       const entry = location.parent;
-      const root = entry?.parent;
-      return entry?.name === entryName && root?.name === rootName && root.parent === document;
+      return entry?.name === entryName && entry.parent === root;
     }).map(text);
   };
   const indexUrls = locations('/sitemap-index.xml', 'sitemapindex', 'sitemap');
@@ -168,5 +172,22 @@ test('sitemap diagnostics reject locations outside their required entry elements
   for (const [file, entry, diagnostic] of cases) {
     const readCopy = path => path === file ? read(path).replace(entry, '$1') : read(path);
     assert.throws(() => checkSitemaps(readCopy), diagnostic);
+  }
+});
+
+test('canonical diagnostics reject a link moved into the body', () => {
+  const html = read('/work/index.html');
+  const canonical = html.match(/<link rel="canonical"[^>]*>/)?.[0];
+  assert.ok(canonical, '/work/ canonical link for mutation');
+  const copy = html.replace(canonical, '').replace('</main>', canonical + '</main>');
+  assert.throws(() => checkPage('/work/', copy), /\/work\/ canonical parent/);
+});
+
+test('sitemap diagnostics reject an incorrect index or child namespace', () => {
+  for (const file of ['/sitemap-index.xml', '/sitemap-0.xml']) {
+    const readCopy = path => path === file
+      ? read(path).replace('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', 'xmlns="urn:wrong-sitemap"')
+      : read(path);
+    assert.throws(() => checkSitemaps(readCopy), { message: file + ' sitemap namespace' });
   }
 });
