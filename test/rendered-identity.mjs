@@ -122,10 +122,14 @@ test('diagnostics identify broken identity fields without policing project prose
 
 test('diagnostics identify each wrong email destination independently', () => {
   const html = read('/about/index.html');
-  for (const [element, field] of [['header', 'header'], ['footer', 'footer'], ['main', 'About']]) {
-    const section = new RegExp('<' + element + '\\b[^>]*>[\\s\\S]*?</' + element + '>');
+  const cases = [
+    [/<header\b[^>]*>.*?<\/header>/s, /\/about\/ header email destination/],
+    [/<footer\b[^>]*>.*?<\/footer>/s, /\/about\/ footer email destination/],
+    [/<main\b[^>]*>.*?<\/main>/s, /\/about\/ About email destination/],
+  ];
+  for (const [section, diagnostic] of cases) {
     const copy = html.replace(section, part => part.replace('mailto:' + site.email, '/contact/'));
-    assert.throws(() => checkPage('/about/', copy), new RegExp('/about/ ' + field + ' email destination'));
+    assert.throws(() => checkPage('/about/', copy), diagnostic);
   }
 });
 
