@@ -28,8 +28,14 @@ function checkPage(route, html) {
   check('brand accessible name', brand.attributes['aria-label'], `${site.name} home`);
   check('footer credit', text(one('footer.site-footer p')).replace(/^© \d{4} /, ''), site.fullName);
   const links = all(page, 'footer.site-footer a');
-  const email = links.find(link => text(link) === site.email);
-  check('email destination', email?.attributes.href, `mailto:${site.email}`);
+  const mailto = `mailto:${site.email}`;
+  check('header email destination', one('header.site-header a.header-profile').attributes.href, mailto);
+  const footerEmail = links.find(link => text(link) === site.email);
+  check('footer email destination', footerEmail?.attributes.href, mailto);
+  if (route === '/about/') {
+    const aboutEmail = all(page, 'main a').find(link => text(link) === site.email);
+    check('About email destination', aboutEmail?.attributes.href, mailto);
+  }
   for (const profile of Object.values(site.social)) {
     const link = links.find(link => link.attributes.href === profile);
     assert.ok(link?.attributes.rel?.split(/\s+/).includes('me'), `${route} footer profile ${profile}`);
@@ -47,13 +53,20 @@ function checkPage(route, html) {
 
   const json = text(one('head script[type="application/ld+json"]'));
   let person;
-  assert.doesNotThrow(() => { person = JSON.parse(json); }, `${route} Person JSON-LD`);
-  check('Person type', person?.['@type'], 'Person');
+  try {
+    person = JSON.parse(json);
+  } catch (error) {
+    assert.fail(`${route} Person JSON-LD: ${error.message}`);
+  }
+  assert.ok(person && typeof person === 'object' && !Array.isArray(person), `${route} Person JSON-LD must be an object`);
+  check('Person type', person['@type'], 'Person');
   check('Person name', person.name, site.fullName);
   check('Person email', person.email, site.email);
   check('Person url', person.url, origin + '/');
   assert.ok(Array.isArray(person.sameAs), `${route} Person sameAs`);
-  check('Person sameAs', person.sameAs.sort(), Object.values(site.social).sort());
+  const profiles = Object.values(site.social);
+  check('Person sameAs count', person.sameAs.length, profiles.length);
+  check('Person sameAs', new Set(person.sameAs), new Set(profiles));
 }
 
 test('public identity matches the verified profile', () => {
@@ -66,21 +79,35 @@ for (const route of routes) {
   test(`${route} rendered identity and indexability`, () => checkPage(route, read(route + 'index.html')));
 }
 
+function checkRobots(robots) {
+  const directives = robots.split(/\r?\n/)
+    .map(line => line.split('#', 1)[0].trim())
+    .map(line => /^([^:]+):\s*(.*)$/.exec(line))
+    .filter(Boolean);
+  assert.ok(directives.some(([, name, value]) =>
+    name.trim().toLowerCase() === 'sitemap' && value === origin + '/sitemap-index.xml'),
+  'robots.txt must advertise the sitemap index');
+  // The public portfolio allows crawling across the site for every user agent.
+  for (const [, name, value] of directives) {
+    if (name.trim().toLowerCase() === 'disallow') {
+      assert.equal(value, '', 'robots.txt must allow site-wide crawling');
+    }
+  }
+}
+
 test('robots and sitemaps cover the public routes and exclude the redirect and error page', () => {
-  const robots = read('/robots.txt');
-  assert.ok(robots.includes(`Sitemap: ${origin}/sitemap-index.xml`));
-  assert.doesNotMatch(robots, /^Disallow:[ \t]*\//im);
+  checkRobots(read('/robots.txt'));
   const locations = path => all(parse(read(path)), 'loc').map(text);
-  const urls = locations('/sitemap-index.xml').flatMap(url => {
+  const urls = new Set(locations('/sitemap-index.xml').flatMap(url => {
     assert.equal(new URL(url).origin, origin);
     return locations(new URL(url).pathname);
-  });
-  for (const route of routes) assert.ok(urls.includes(origin + route), `${route} sitemap`);
+  }));
+  for (const route of routes) assert.ok(urls.has(origin + route), `${route} sitemap`);
   for (const path of ['/404.html', '/projects/index.html']) {
     const page = parse(read(path));
     assert.ok(all(page, 'meta[name="robots"]').some(m => m.attributes.content === 'noindex'), `${path} noindex`);
   }
-  for (const path of ['/404.html', '/404/', '/projects/']) assert.ok(!urls.includes(origin + path), `${path} sitemap`);
+  for (const path of ['/404.html', '/404/', '/projects/']) assert.ok(!urls.has(origin + path), `${path} sitemap`);
 });
 
 test('diagnostics identify broken identity fields without policing project prose', () => {
@@ -89,5 +116,22 @@ test('diagnostics identify broken identity fields without policing project prose
   check(html.replace('</main>', '<p>Ship of Theseus Workstation</p></main>'));
   assert.throws(() => check(html.replace(`${site.name} home`, 'Old name home')), /\/work\/ brand accessible name/);
   assert.throws(() => check(html.replace('"@context"', 'broken')), /\/work\/ Person JSON-LD/);
-  assert.throws(() => check(html.replaceAll(`mailto:${site.email}`, 'mailto:stale@example.org')), /\/work\/ email destination/);
+  assert.throws(() => check(html.replace(/<script type="application\/ld\+json">.*?<\/script>/s,
+    '<script type="application/ld+json">null</script>')), /\/work\/ Person JSON-LD must be an object/);
+});
+
+test('diagnostics identify each wrong email destination independently', () => {
+  const html = read('/about/index.html');
+  for (const [element, field] of [['header', 'header'], ['footer', 'footer'], ['main', 'About']]) {
+    const section = new RegExp('<' + element + '\\b[^>]*>[\\s\\S]*?</' + element + '>');
+    const copy = html.replace(section, part => part.replace('mailto:' + site.email, '/contact/'));
+    assert.throws(() => checkPage('/about/', copy), new RegExp('/about/ ' + field + ' email destination'));
+  }
+});
+
+test('robots diagnostics reject a commented sitemap or a disallow with whitespace', () => {
+  const sitemap = 'Sitemap: ' + origin + '/sitemap-index.xml';
+  assert.throws(() => checkRobots('# ' + sitemap), /must advertise the sitemap index/);
+  assert.throws(() => checkRobots(sitemap + '\nUser-agent: *\n  Disallow : /work/ # comment'),
+    /must allow site-wide crawling/);
 });
