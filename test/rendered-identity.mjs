@@ -156,7 +156,12 @@ function checkSitemaps(readArtifact) {
   assert.ok(indexUrls.length > 0, 'sitemap index must contain nested sitemap locations');
   const urls = new Set(indexUrls.flatMap(url => {
     assert.equal(new URL(url).origin, origin);
-    return locations(new URL(url).pathname, 'urlset', 'url');
+    const path = new URL(url).pathname;
+    const pageUrls = locations(path, 'urlset', 'url');
+    for (const pageUrl of pageUrls) {
+      assert.ok(new URL(pageUrl).origin === origin, path + ' noncanonical page URL ' + pageUrl);
+    }
+    return pageUrls;
   }));
   for (const route of routes) assert.ok(urls.has(origin + route), `${route} sitemap`);
   for (const path of ['/404.html', '/404/', '/projects/']) assert.ok(!urls.has(origin + path), `${path} sitemap`);
@@ -269,4 +274,14 @@ test('sitemap diagnostics require one location per entry', () => {
       assert.throws(() => checkSitemaps(path => path === file ? copy : read(path)), diagnostic);
     }
   }
+});
+
+test('sitemap diagnostics reject a noncanonical origin on an additional page', () => {
+  const alternate = 'https://www.raulcardenasmontoya.me/contact/';
+  const readCopy = path => path === '/sitemap-0.xml'
+    ? read(path).replace(origin + '/contact/', alternate)
+    : read(path);
+  assert.throws(() => checkSitemaps(readCopy), {
+    message: '/sitemap-0.xml noncanonical page URL ' + alternate,
+  });
 });
