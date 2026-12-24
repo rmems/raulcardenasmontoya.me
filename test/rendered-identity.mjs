@@ -110,6 +110,8 @@ function sitemapLocations(xml, path, rootName, entryName) {
   const locations = [];
   let sawRoot = false;
   let location;
+  let entryStart = 0;
+  const isEntry = tag => tag.local === entryName && tag.uri === sitemapNamespace;
 
   parser.onerror = error => assert.fail(path + ' malformed XML: ' + error.message);
   parser.ondoctype = () => assert.fail(path + ' sitemap must not declare a DOCTYPE');
@@ -123,7 +125,7 @@ function sitemapLocations(xml, path, rootName, entryName) {
     }
     assert.ok(location === undefined, path + ' sitemap location must contain only text');
     const [, entry, loc] = elements;
-    if (elements.length === 3 && entry.local === entryName && entry.uri === sitemapNamespace
+    if (elements.length === 3 && isEntry(entry)
         && loc.local === 'loc' && loc.uri === sitemapNamespace) {
       location = '';
     }
@@ -136,7 +138,11 @@ function sitemapLocations(xml, path, rootName, entryName) {
       locations.push(location.trim());
       location = undefined;
     }
-    elements.pop();
+    const tag = elements.pop();
+    if (elements.length === 1 && isEntry(tag)) {
+      assert.ok(locations.length - entryStart === 1, path + ' ' + entryName + ' must contain exactly one sitemap loc');
+      entryStart = locations.length;
+    }
   };
   parser.write(xml).close();
   assert.ok(sawRoot, path + ' sitemap root missing');
@@ -238,11 +244,29 @@ test('sitemap diagnostics reject truncated XML', () => {
 
 test('sitemap diagnostics exclude entries or locations that override the namespace', () => {
   const cases = [
-    [/<url>(<loc>[^<]+\/work\/<\/loc>)/, '<url xmlns="urn:wrong-sitemap">$1'],
-    [/<loc>([^<]+\/work\/)<\/loc>/, '<loc xmlns="urn:wrong-sitemap">$1</loc>'],
+    [/<url>(<loc>[^<]+\/work\/<\/loc>)/, '<url xmlns="urn:wrong-sitemap">$1', /\/work\/ sitemap/],
+    [/<loc>([^<]+\/work\/)<\/loc>/, '<loc xmlns="urn:wrong-sitemap">$1</loc>', /url must contain exactly one sitemap loc/],
   ];
-  for (const [pattern, replacement] of cases) {
+  for (const [pattern, replacement, diagnostic] of cases) {
     const readCopy = path => path === '/sitemap-0.xml' ? read(path).replace(pattern, replacement) : read(path);
-    assert.throws(() => checkSitemaps(readCopy), /\/work\/ sitemap/);
+    assert.throws(() => checkSitemaps(readCopy), diagnostic);
+  }
+});
+
+test('sitemap diagnostics require one location per entry', () => {
+  const cases = [
+    ['/sitemap-index.xml', 'sitemap', /(<loc>[^<]+<\/loc>)/, '$1$1'],
+    ['/sitemap-0.xml', 'url', /<\/url><url>/, ''],
+  ];
+  for (const [file, entry, duplicatePattern, replacement] of cases) {
+    const xml = read(file);
+    const diagnostic = { message: file + ' ' + entry + ' must contain exactly one sitemap loc' };
+    const copies = [
+      xml.replace(/<loc>[^<]+<\/loc>/, ''),
+      xml.replace(duplicatePattern, replacement),
+    ];
+    for (const copy of copies) {
+      assert.throws(() => checkSitemaps(path => path === file ? copy : read(path)), diagnostic);
+    }
   }
 });
