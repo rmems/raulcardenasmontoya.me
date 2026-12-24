@@ -59,6 +59,7 @@ function checkPage(route, html) {
     assert.fail(`${route} Person JSON-LD: ${error.message}`);
   }
   assert.ok(person && typeof person === 'object' && !Array.isArray(person), `${route} Person JSON-LD must be an object`);
+  check('Person context', person['@context'], 'https://schema.org');
   check('Person type', person['@type'], 'Person');
   check('Person name', person.name, site.fullName);
   check('Person email', person.email, site.email);
@@ -95,19 +96,32 @@ function checkRobots(robots) {
   }
 }
 
-test('robots and sitemaps cover the public routes and exclude the redirect and error page', () => {
-  checkRobots(read('/robots.txt'));
-  const locations = path => all(parse(read(path)), 'loc').map(text);
-  const urls = new Set(locations('/sitemap-index.xml').flatMap(url => {
+function checkSitemaps(readArtifact) {
+  const locations = (path, rootName, entryName) => {
+    const document = parse(readArtifact(path));
+    return all(document, 'loc').filter(location => {
+      const entry = location.parent;
+      const root = entry?.parent;
+      return entry?.name === entryName && root?.name === rootName && root.parent === document;
+    }).map(text);
+  };
+  const indexUrls = locations('/sitemap-index.xml', 'sitemapindex', 'sitemap');
+  assert.ok(indexUrls.length > 0, 'sitemap index must contain nested sitemap locations');
+  const urls = new Set(indexUrls.flatMap(url => {
     assert.equal(new URL(url).origin, origin);
-    return locations(new URL(url).pathname);
+    return locations(new URL(url).pathname, 'urlset', 'url');
   }));
   for (const route of routes) assert.ok(urls.has(origin + route), `${route} sitemap`);
+  for (const path of ['/404.html', '/404/', '/projects/']) assert.ok(!urls.has(origin + path), `${path} sitemap`);
+}
+
+test('robots and sitemaps cover the public routes and exclude the redirect and error page', () => {
+  checkRobots(read('/robots.txt'));
+  checkSitemaps(read);
   for (const path of ['/404.html', '/projects/index.html']) {
     const page = parse(read(path));
     assert.ok(all(page, 'meta[name="robots"]').some(m => m.attributes.content === 'noindex'), `${path} noindex`);
   }
-  for (const path of ['/404.html', '/404/', '/projects/']) assert.ok(!urls.has(origin + path), `${path} sitemap`);
 });
 
 test('diagnostics identify broken identity fields without policing project prose', () => {
@@ -138,4 +152,21 @@ test('robots diagnostics reject a commented sitemap or a disallow with whitespac
   assert.throws(() => checkRobots('# ' + sitemap), /must advertise the sitemap index/);
   assert.throws(() => checkRobots(sitemap + '\nUser-agent: *\n  Disallow : /work/ # comment'),
     /must allow site-wide crawling/);
+});
+
+test('Person diagnostics reject a missing JSON-LD context', () => {
+  const html = read('/about/index.html');
+  const copy = html.replace('"@context":"https://schema.org",', '');
+  assert.throws(() => checkPage('/about/', copy), /\/about\/ Person context/);
+});
+
+test('sitemap diagnostics reject locations outside their required entry elements', () => {
+  const cases = [
+    ['/sitemap-index.xml', /<sitemap>(<loc>[^<]+<\/loc>)<\/sitemap>/, /sitemap index must contain nested sitemap locations/],
+    ['/sitemap-0.xml', /<url>(<loc>[^<]+\/work\/<\/loc>)[\s\S]*?<\/url>/, /\/work\/ sitemap/],
+  ];
+  for (const [file, entry, diagnostic] of cases) {
+    const readCopy = path => path === file ? read(path).replace(entry, '$1') : read(path);
+    assert.throws(() => checkSitemaps(readCopy), diagnostic);
+  }
 });
