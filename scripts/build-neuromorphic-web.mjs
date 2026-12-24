@@ -73,8 +73,8 @@ const cargoHome = process.env.CARGO_HOME || join(homedir(), '.cargo');
 const cargo = join(cargoHome, 'bin', 'cargo');
 await stat(cargo);
 
-if (run(wasmBindgen, ['--version']).trim() !== 'wasm-bindgen 0.2.126') {
-  throw new Error('wasm-bindgen-cli 0.2.126 is required to build the browser package.');
+if (run(wasmBindgen, ['--version']).trim() !== 'wasm-bindgen 0.2.130') {
+  throw new Error('wasm-bindgen-cli 0.2.130 is required to build the browser package.');
 }
 
 async function buildWasm(pkg) {

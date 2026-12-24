@@ -17,7 +17,7 @@ Rust toolchains 1.97.1, 1.98.1 and 1.99.0 installed, no Chrome). Disk was nearly
 | `npm ci --ignore-scripts` | not run (failed with ENOSPC on the full disk; CI uses it) |
 | `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` | not run (need `node_modules`, see above) |
 | `npm run validate:rust` | not run (the `wasm32-unknown-unknown` target is not installed for 1.98.1, and the crate build was skipped for disk space) |
-| `npm run test:wasm-adapter`, `test:wasm-web-pkg`, `test:wasm-browser`, `test:layout`, `npm run validate` | not run (need `wasm-bindgen-cli` 0.2.126, Chrome via `BROWSER_BIN`, and `dist/`) |
+| `npm run test:wasm-adapter`, `test:wasm-web-pkg`, `test:wasm-browser`, `test:layout`, `npm run validate` | not run (need `wasm-bindgen-cli` 0.2.130, Chrome via `BROWSER_BIN`, and `dist/`) |
 | `npm run coverage` / `test:coverage:rust` | not run (needs `cargo-llvm-cov`; CI uploads to Codecov and Qlty with secrets or OIDC) |
 | `npm run dev`, `npm run preview`, `npm run perf:*` | not run (long-running servers and benchmarks) |
 

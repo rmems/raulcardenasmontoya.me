@@ -49,7 +49,7 @@ jobs:
       - name: Install pinned wasm-bindgen CLI
         uses: taiki-e/install-action@501bf3595e5fdb7b77ce4ef5d2296dfecfe6602c # v2
         with:
-          tool: wasm-bindgen@0.2.126
+          tool: wasm-bindgen@0.2.130
       - name: Provision stable Chrome for browser smoke coverage
         id: chrome
         # v1.7.3
