@@ -47,6 +47,7 @@ function checkPage(route, html) {
   check('og:url', one('meta[property="og:url"]').attributes.content, origin + route);
   const canonical = one('link[rel="canonical"]');
   check('canonical parent', canonical.parent?.name, 'head');
+  checkHeadElements(route, canonical.parent);
   check('canonical', canonical.attributes.href, origin + route);
   for (const meta of all(page, 'meta')) {
     if (/^(robots|googlebot|bingbot)$/i.test(meta.attributes.name)) {
@@ -55,6 +56,16 @@ function checkPage(route, html) {
   }
 
   checkPerson(route, text(one('head script[type="application/ld+json"]')), check);
+}
+
+const headElements = new Set(['base', 'link', 'meta', 'noscript', 'script', 'style', 'template', 'title']);
+
+function checkHeadElements(route, head) {
+  for (const child of head.children) {
+    if (child.name) {
+      assert.ok(headElements.has(child.name), route + ' invalid head element: ' + child.name);
+    }
+  }
 }
 
 function checkPerson(route, json, check) {
@@ -290,4 +301,11 @@ test('sitemap diagnostics reject a noncanonical origin on an additional page', (
   assert.throws(() => checkSitemaps(readCopy), {
     message: '/sitemap-0.xml noncanonical page URL ' + alternate,
   });
+});
+
+test('head diagnostics reject body content before the canonical', () => {
+  const html = read('/work/index.html');
+  const copy = html.replace('<link rel="canonical"', '<div>Body content</div><link rel="canonical"');
+  assert.notEqual(copy, html, '/work/ must contain a canonical link for mutation');
+  assert.throws(() => checkPage('/work/', copy), /\/work\/ invalid head element: div/);
 });
