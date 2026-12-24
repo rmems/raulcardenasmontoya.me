@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import sax from 'sax';
 import { parse } from 'ultrahtml';
 import { querySelectorAll as all } from 'ultrahtml/selector';
 import { site } from '../src/data/site.ts';
@@ -53,7 +54,10 @@ function checkPage(route, html) {
     }
   }
 
-  const json = text(one('head script[type="application/ld+json"]'));
+  checkPerson(route, text(one('head script[type="application/ld+json"]')), check);
+}
+
+function checkPerson(route, json, check) {
   let person;
   try {
     person = JSON.parse(json);
@@ -98,17 +102,50 @@ function checkRobots(robots) {
   }
 }
 
-function checkSitemaps(readArtifact) {
-  const locations = (path, rootName, entryName) => {
-    const document = parse(readArtifact(path));
-    const root = document.children.find(node => node.name === rootName);
-    assert.ok(root?.attributes.xmlns === 'http://www.sitemaps.org/schemas/sitemap/0.9',
-      path + ' sitemap namespace');
-    return all(document, 'loc').filter(location => {
-      const entry = location.parent;
-      return entry?.name === entryName && entry.parent === root;
-    }).map(text);
+const sitemapNamespace = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+
+function sitemapLocations(xml, path, rootName, entryName) {
+  const parser = sax.parser(true, { xmlns: true, strictEntities: true });
+  const elements = [];
+  const locations = [];
+  let sawRoot = false;
+  let location;
+
+  parser.onerror = error => assert.fail(path + ' malformed XML: ' + error.message);
+  parser.ondoctype = () => assert.fail(path + ' sitemap must not declare a DOCTYPE');
+  parser.onopentag = tag => {
+    elements.push(tag);
+    if (elements.length === 1) {
+      assert.ok(!sawRoot, path + ' sitemap must have one root');
+      sawRoot = true;
+      assert.equal(tag.local, rootName, path + ' sitemap root');
+      assert.ok(tag.uri === sitemapNamespace, path + ' sitemap namespace');
+    }
+    assert.ok(location === undefined, path + ' sitemap location must contain only text');
+    const [, entry, loc] = elements;
+    if (elements.length === 3 && entry.local === entryName && entry.uri === sitemapNamespace
+        && loc.local === 'loc' && loc.uri === sitemapNamespace) {
+      location = '';
+    }
   };
+  parser.ontext = parser.oncdata = value => {
+    if (location !== undefined) location += value;
+  };
+  parser.onclosetag = () => {
+    if (location !== undefined) {
+      locations.push(location.trim());
+      location = undefined;
+    }
+    elements.pop();
+  };
+  parser.write(xml).close();
+  assert.ok(sawRoot, path + ' sitemap root missing');
+  return locations;
+}
+
+function checkSitemaps(readArtifact) {
+  const locations = (path, rootName, entryName) =>
+    sitemapLocations(readArtifact(path), path, rootName, entryName);
   const indexUrls = locations('/sitemap-index.xml', 'sitemapindex', 'sitemap');
   assert.ok(indexUrls.length > 0, 'sitemap index must contain nested sitemap locations');
   const urls = new Set(indexUrls.flatMap(url => {
@@ -189,5 +226,23 @@ test('sitemap diagnostics reject an incorrect index or child namespace', () => {
       ? read(path).replace('xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"', 'xmlns="urn:wrong-sitemap"')
       : read(path);
     assert.throws(() => checkSitemaps(readCopy), { message: file + ' sitemap namespace' });
+  }
+});
+
+test('sitemap diagnostics reject truncated XML', () => {
+  const readCopy = path => path === '/sitemap-0.xml'
+    ? read(path).replace('</urlset>', '')
+    : read(path);
+  assert.throws(() => checkSitemaps(readCopy), /\/sitemap-0\.xml malformed XML/);
+});
+
+test('sitemap diagnostics exclude entries or locations that override the namespace', () => {
+  const cases = [
+    [/<url>(<loc>[^<]+\/work\/<\/loc>)/, '<url xmlns="urn:wrong-sitemap">$1'],
+    [/<loc>([^<]+\/work\/)<\/loc>/, '<loc xmlns="urn:wrong-sitemap">$1</loc>'],
+  ];
+  for (const [pattern, replacement] of cases) {
+    const readCopy = path => path === '/sitemap-0.xml' ? read(path).replace(pattern, replacement) : read(path);
+    assert.throws(() => checkSitemaps(readCopy), /\/work\/ sitemap/);
   }
 });
