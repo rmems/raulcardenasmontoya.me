@@ -332,7 +332,8 @@
 }
 
 @media (max-width: 350px) {
-  .live-hero--journal .hero.hero-live { padding-top: 1rem; }
+  .live-hero--journal .hero.hero-live { padding-top: 0.65rem; }
+  .live-hero--journal .hero-id { margin-bottom: 0.45rem; }
   .live-hero--journal .hero.hero-live h1 { font-size: 8.5vw; }
   .live-hero--journal .hero-looking { line-height: 1.4; }
 }
