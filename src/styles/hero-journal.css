@@ -317,6 +317,9 @@
   .live-hero--journal .hero-live > .hero-mesh { order: 0; }
   .live-hero--journal .hero.hero-live { padding-top: 1.75rem; }
   .live-hero--journal .hero.hero-live h1 { font-size: min(9.6vw, 2.6rem); }
+  .live-hero--journal .hero-id { margin-bottom: 0.8rem; }
+  .live-hero--journal .hero-actions { margin-top: 0.7rem; }
+  .live-hero--journal .hero-looking { margin-top: 0.65rem; padding-top: 0.55rem; }
   .live-hero--journal .hero-lede { font-size: 1.05rem; }
   /* Callouts would crowd the ring at this size; the caption carries them. */
   .live-hero--journal .hero-callouts { display: none; }
@@ -326,6 +329,12 @@
   .live-hero--journal[data-controls='on'] .hero-live > .hero-heading,
   .live-hero--journal[data-controls='on'] .hero-live > .hero-text { display: none; }
   .live-hero--journal[data-controls='on'] .hero-live > .hero-mesh { margin-top: 0; }
+}
+
+@media (max-width: 350px) {
+  .live-hero--journal .hero.hero-live { padding-top: 1rem; }
+  .live-hero--journal .hero.hero-live h1 { font-size: 8.5vw; }
+  .live-hero--journal .hero-looking { line-height: 1.4; }
 }
 
 @media (forced-colors: active) {
