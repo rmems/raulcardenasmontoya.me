@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import sax from 'sax';
-import { parse } from 'ultrahtml';
+import { parse, TEXT_NODE } from 'ultrahtml';
 import { querySelectorAll as all } from 'ultrahtml/selector';
 import { site } from '../src/data/site.ts';
 
@@ -62,7 +62,9 @@ const headElements = new Set(['base', 'link', 'meta', 'noscript', 'script', 'sty
 
 function checkHeadElements(route, head) {
   for (const child of head.children) {
-    if (child.name) {
+    if (child.type === TEXT_NODE) {
+      assert.match(child.value, /^[\t\n\f\r ]*$/, route + ' unexpected text in head');
+    } else if (child.name) {
       assert.ok(headElements.has(child.name), route + ' invalid head element: ' + child.name);
     }
   }
@@ -308,4 +310,13 @@ test('head diagnostics reject body content before the canonical', () => {
   const copy = html.replace('<link rel="canonical"', '<div>Body content</div><link rel="canonical"');
   assert.notEqual(copy, html, '/work/ must contain a canonical link for mutation');
   assert.throws(() => checkPage('/work/', copy), /\/work\/ invalid head element: div/);
+});
+
+test('head diagnostics allow whitespace and comments but reject text before the canonical', () => {
+  const html = read('/work/index.html');
+  const canonical = '<link rel="canonical"';
+  assert.ok(html.includes(canonical), '/work/ must contain a canonical link for mutation');
+  checkPage('/work/', html.replace(canonical, ' \t\r\n<!-- Portfolio metadata -->' + canonical));
+  const copy = html.replace(canonical, 'Portfolio preview' + canonical);
+  assert.throws(() => checkPage('/work/', copy), /\/work\/ unexpected text in head/);
 });
