@@ -2,6 +2,7 @@ export const site = {
   name: 'Raul Cardenas Montoya',
   fullName: 'Raul Cardenas Montoya',
   title: 'AI Engineer',
+  careerRoles: 'AI/ML engineering (training, post-training, evaluation), research engineering, data and software engineering, ML infrastructure/MLOps, and QA automation (SDET)',
   description: 'Raul Cardenas Montoya — AI Engineer. AI/ML systems engineering across agentic systems, GPU compute, neuromorphic research, and reproducible software.',
   email: 'montoyaraul34@gmail.com',
   social: {
