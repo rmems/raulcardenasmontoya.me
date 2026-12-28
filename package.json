@@ -35,7 +35,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "astro": "^7.4.14",
+    "astro": "^7.5.3",
     "c8": "^12.0.0",
     "eslint": "^10.17.0",
     "typescript": "^7.1.2",
@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.8",
-    "@types/three": "^0.187.0",
-    "three": "^0.187.0"
+    "@types/three": "^0.188.0",
+    "three": "^0.188.0"
   }
 }
