@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import sax from 'sax';
-import { parse, TEXT_NODE } from 'ultrahtml';
+import { ELEMENT_NODE, parse, TEXT_NODE, walkSync } from 'ultrahtml';
 import { querySelectorAll as all } from 'ultrahtml/selector';
 import { site } from '../src/data/site.ts';
 
@@ -12,8 +12,24 @@ const routes = ['/', '/about/', '/work/', '/manifesto/', '/artifacts/'];
 const read = path => readFileSync(`dist${path}`, 'utf8');
 const text = node => node.children.map(child => child.value ?? text(child)).join('').trim();
 
+// Normalize a test-only view of the rendered HTML and keep inert content out of selectors.
+function parseHtml(html) {
+  const document = parse(html);
+  walkSync(document, node => {
+    if (node.type !== ELEMENT_NODE) return;
+    node.name = node.name.toLowerCase();
+    const attributes = Object.create(null);
+    for (const [name, value] of Object.entries(node.attributes)) {
+      attributes[name.toLowerCase()] ??= value;
+    }
+    node.attributes = attributes;
+    if (node.name === 'template' || node.name === 'noscript') node.children = [];
+  });
+  return document;
+}
+
 function checkPage(route, html) {
-  const page = parse(html);
+  const page = parseHtml(html);
   function one(selector) {
     const nodes = all(page, selector);
     assert.equal(nodes.length, 1, `${route} expected one ${selector}`);
@@ -42,14 +58,26 @@ function checkPage(route, html) {
     assert.ok(link?.attributes.rel?.split(/\s+/).includes('me'), `${route} footer profile ${profile}`);
   }
 
-  check('title brand', text(one('head title')).split(' · ')[0], `${site.fullName} — ${site.title}`);
-  check('og:site_name', one('meta[property="og:site_name"]').attributes.content, site.fullName);
-  check('og:url', one('meta[property="og:url"]').attributes.content, origin + route);
+  checkPageMetadata(route, page, check);
+}
+
+function checkPageMetadata(route, page, check) {
+  const head = activeHeadChildren(page);
+  function oneFromHead(selector) {
+    const nodes = all(page, selector).filter(node => head.includes(node));
+    assert.equal(nodes.length, 1, `${route} expected one ${selector}`);
+    return nodes[0];
+  }
+
+  check('title brand', text(oneFromHead('title')).split(' · ')[0], `${site.fullName} — ${site.title}`);
+  check('og:site_name', oneFromHead('meta[property="og:site_name"]').attributes.content, site.fullName);
+  check('og:url', oneFromHead('meta[property="og:url"]').attributes.content, origin + route);
   const canonicals = all(page, 'link[rel]').filter(link =>
     link.attributes.rel.toLowerCase().split(/[\t\n\f\r ]+/).includes('canonical'));
   check('expected one canonical link', canonicals.length, 1);
   const [canonical] = canonicals;
   check('canonical parent', canonical.parent?.name, 'head');
+  check('canonical in document head', head.includes(canonical), true);
   checkHeadElements(route, canonical.parent);
   check('canonical', canonical.attributes.href, origin + route);
   for (const meta of all(page, 'meta')) {
@@ -58,15 +86,29 @@ function checkPage(route, html) {
     }
   }
 
-  checkPerson(route, text(one('head script[type="application/ld+json"]')), check);
+  checkPerson(route, text(oneFromHead('script[type="application/ld+json"]')), check);
 }
 
 const headElements = new Set(['base', 'link', 'meta', 'noscript', 'script', 'style', 'template', 'title']);
 
+const htmlWhitespace = /^[\t\n\f\r ]*$/;
+
+function activeHeadChildren(document) {
+  const { children } = document.children.find(node => node.name === 'html') ?? document;
+  // Astro's redirect page omits <head>. Its leading metadata forms an implied head.
+  for (const [index, node] of children.entries()) {
+    if (node.name === 'head') return node.children;
+    const bodyElement = node.type === ELEMENT_NODE && !headElements.has(node.name);
+    const bodyText = node.type === TEXT_NODE && !htmlWhitespace.test(node.value);
+    if (bodyElement || bodyText) return children.slice(0, index);
+  }
+  return children;
+}
+
 function checkHeadElements(route, head) {
   for (const child of head.children) {
     if (child.type === TEXT_NODE) {
-      assert.match(child.value, /^[\t\n\f\r ]*$/, route + ' unexpected text in head');
+      assert.match(child.value, htmlWhitespace, route + ' unexpected text in head');
     } else if (child.name) {
       assert.ok(headElements.has(child.name), route + ' invalid head element: ' + child.name);
     }
@@ -180,16 +222,23 @@ function checkSitemaps(readArtifact) {
     return pageUrls;
   }));
   for (const route of routes) assert.ok(urls.has(origin + route), `${route} sitemap`);
-  for (const path of ['/404.html', '/404/', '/projects/', '/projects/index.html']) assert.ok(!urls.has(origin + path), `${path} sitemap`);
+  const excluded = new Set(['/404.html', '/404/', '/projects/', '/projects/index.html']);
+  for (const url of urls) {
+    const { pathname } = new URL(url);
+    assert.ok(!excluded.has(pathname), pathname + ' sitemap');
+  }
+}
+
+function checkNoindex(path, html) {
+  const head = activeHeadChildren(parseHtml(html));
+  assert.ok(head.some(node => node.name === 'meta' && node.attributes.name?.toLowerCase() === 'robots'
+    && node.attributes.content === 'noindex'), path + ' noindex');
 }
 
 test('robots and sitemaps cover the public routes and exclude the redirect and error page', () => {
   checkRobots(read('/robots.txt'));
   checkSitemaps(read);
-  for (const path of ['/404.html', '/projects/index.html']) {
-    const page = parse(read(path));
-    assert.ok(all(page, 'meta[name="robots"]').some(m => m.attributes.content === 'noindex'), `${path} noindex`);
-  }
+  for (const path of ['/404.html', '/projects/index.html']) checkNoindex(path, read(path));
 });
 
 test('diagnostics identify broken identity fields without policing project prose', () => {
@@ -337,8 +386,36 @@ test('canonical diagnostics count case-insensitive rel tokens', () => {
 test('sitemap diagnostics reject the explicit projects redirect file', () => {
   const path = '/sitemap-0.xml';
   const xml = read(path);
-  const redirect = '<url><loc>' + origin + '/projects/index.html</loc></url>';
-  const copy = xml.replace('</urlset>', redirect + '</urlset>');
-  assert.notEqual(copy, xml, path + ' redirect mutation must change the fixture');
-  assert.throws(() => checkSitemaps(file => file === path ? copy : read(file)), /\/projects\/index\.html sitemap/);
+  for (const query of ['', '?ref=legacy']) {
+    const redirect = '<url><loc>' + origin + '/projects/index.html' + query + '</loc></url>';
+    const copy = xml.replace('</urlset>', redirect + '</urlset>');
+    assert.notEqual(copy, xml, path + ' redirect mutation must change the fixture');
+    assert.throws(() => checkSitemaps(file => file === path ? copy : read(file)), /\/projects\/index\.html sitemap/);
+  }
+});
+
+test('robots diagnostics detect mixed-case HTML attribute names', () => {
+  const html = read('/work/index.html');
+  const meta = '<meta NAME="robots" CONTENT="noindex">';
+  checkPage('/work/', html.replace('</head>', '<template>' + meta + '</template></head>'));
+  const copy = html.replace('</head>', meta + '</head>');
+  assert.notEqual(copy, html, '/work/ robots mutation must change the fixture');
+  assert.throws(() => checkPage('/work/', copy), /\/work\/ robots/);
+});
+
+test('head diagnostics reject Open Graph metadata inside a template', () => {
+  const html = read('/work/index.html');
+  const copy = html.replace(/<meta property="og:url"[^>]*>/, '<template>$&</template>');
+  assert.notEqual(copy, html, '/work/ template mutation must change the fixture');
+  assert.throws(() => checkPage('/work/', copy), /\/work\/ expected one meta.*og:url/);
+});
+
+test('redirect diagnostics require active noindex outside a template', () => {
+  const path = '/projects/index.html';
+  const html = read(path);
+  const robots = '<meta name="robots" content="noindex">';
+  checkNoindex(path, html.replace(robots, '<meta NAME="robots" CONTENT="noindex">'));
+  const copy = html.replace(robots, '<template>$&</template>');
+  assert.notEqual(copy, html, path + ' template mutation must change the fixture');
+  assert.throws(() => checkNoindex(path, copy), /\/projects\/index\.html noindex/);
 });
