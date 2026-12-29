@@ -12,13 +12,16 @@ const routes = ['/', '/about/', '/work/', '/manifesto/', '/artifacts/'];
 const read = path => readFileSync(`dist${path}`, 'utf8');
 const text = node => node.children.map(child => child.value ?? text(child)).join('').trim();
 
-// Recover attributes on generated meta start tags that UltraHTML leaves unparsed.
-function readMetaAttributes(html, { start, end }) {
+// Recover unquoted and encoded attributes on generated meta and link tags.
+function readMetadataAttributes(html, { start, end }) {
   const parser = sax.parser(false, { lowercase: true });
   let attributes;
   parser.onopentag = tag => { attributes = tag.attributes; };
-  parser.write(html.slice(start, end)).close();
-  assert.ok(attributes, 'Expected attributes from the rendered meta start tag');
+  // HTML consumes the longest run of decimal or hex digits. Supply the terminator
+  // SAX needs before it decodes entities, so escaped ampersands stay literal.
+  const tag = html.slice(start, end).replace(/(&#(?:[0-9]+|x[0-9a-f]+));?/gi, '$1;');
+  parser.write(tag).close();
+  assert.ok(attributes, 'Expected attributes from the rendered metadata start tag');
   return attributes;
 }
 
@@ -29,7 +32,9 @@ function parseHtml(html) {
     if (node.type !== ELEMENT_NODE) return;
     node.name = node.name.toLowerCase();
     const attributes = Object.create(null);
-    const source = node.name === 'meta' ? readMetaAttributes(html, node.loc[0]) : node.attributes;
+    const source = node.name === 'meta' || node.name === 'link'
+      ? readMetadataAttributes(html, node.loc[0])
+      : node.attributes;
     for (const [name, value] of Object.entries(source)) {
       attributes[name.toLowerCase()] ??= value;
     }
@@ -386,8 +391,8 @@ test('head diagnostics allow whitespace and comments but reject text before the 
 
 test('canonical diagnostics count case-insensitive rel tokens', () => {
   const html = read('/work/index.html');
-  for (const rel of ['CANONICAL', 'alternate\tCaNoNiCaL']) {
-    const duplicate = '<link rel="' + rel + '" href="' + origin + '/about/">';
+  for (const rel of ['"CANONICAL"', '"alternate\tCaNoNiCaL"', 'canonical', '"c&#97;nonical"']) {
+    const duplicate = '<link rel=' + rel + ' href="' + origin + '/about/">';
     const copy = html.replace('</head>', duplicate + '</head>');
     assert.notEqual(copy, html, '/work/ canonical mutation must change the fixture');
     assert.throws(() => checkPage('/work/', copy), /\/work\/ expected one canonical link/);
@@ -434,6 +439,8 @@ test('redirect diagnostics require active noindex outside a template', () => {
 for (const [label, meta] of [
   ['unquoted attributes', '<meta name=robots content=noindex>'],
   ['a numeric character reference', '<meta name="robots" content="n&#111;index">'],
+  ['a semicolonless decimal reference', '<meta name="robots" content="n&#111index">'],
+  ['a semicolonless hexadecimal reference', '<meta name="robots" content="n&#x6Findex">'],
 ]) {
   test('robots diagnostics detect noindex with ' + label, () => {
     const html = read('/work/index.html');
@@ -442,3 +449,11 @@ for (const [label, meta] of [
     assert.throws(() => checkPage('/work/', copy), /\/work\/ robots/);
   });
 }
+
+test('robots diagnostics decode character references only once', () => {
+  const html = read('/work/index.html');
+  const literal = '<meta name="robots" content="n&amp;#111index">';
+  const copy = html.replace('</head>', literal + '</head>');
+  assert.notEqual(copy, html, '/work/ literal mutation must change the fixture');
+  checkPage('/work/', copy);
+});
