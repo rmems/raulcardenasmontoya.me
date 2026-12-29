@@ -45,7 +45,10 @@ function checkPage(route, html) {
   check('title brand', text(one('head title')).split(' · ')[0], `${site.fullName} — ${site.title}`);
   check('og:site_name', one('meta[property="og:site_name"]').attributes.content, site.fullName);
   check('og:url', one('meta[property="og:url"]').attributes.content, origin + route);
-  const canonical = one('link[rel="canonical"]');
+  const canonicals = all(page, 'link[rel]').filter(link =>
+    link.attributes.rel.toLowerCase().split(/[\t\n\f\r ]+/).includes('canonical'));
+  check('expected one canonical link', canonicals.length, 1);
+  const [canonical] = canonicals;
   check('canonical parent', canonical.parent?.name, 'head');
   checkHeadElements(route, canonical.parent);
   check('canonical', canonical.attributes.href, origin + route);
@@ -177,7 +180,7 @@ function checkSitemaps(readArtifact) {
     return pageUrls;
   }));
   for (const route of routes) assert.ok(urls.has(origin + route), `${route} sitemap`);
-  for (const path of ['/404.html', '/404/', '/projects/']) assert.ok(!urls.has(origin + path), `${path} sitemap`);
+  for (const path of ['/404.html', '/404/', '/projects/', '/projects/index.html']) assert.ok(!urls.has(origin + path), `${path} sitemap`);
 }
 
 test('robots and sitemaps cover the public routes and exclude the redirect and error page', () => {
@@ -319,4 +322,23 @@ test('head diagnostics allow whitespace and comments but reject text before the 
   checkPage('/work/', html.replace(canonical, ' \t\r\n<!-- Portfolio metadata -->' + canonical));
   const copy = html.replace(canonical, 'Portfolio preview' + canonical);
   assert.throws(() => checkPage('/work/', copy), /\/work\/ unexpected text in head/);
+});
+
+test('canonical diagnostics count case-insensitive rel tokens', () => {
+  const html = read('/work/index.html');
+  for (const rel of ['CANONICAL', 'alternate\tCaNoNiCaL']) {
+    const duplicate = '<link rel="' + rel + '" href="' + origin + '/about/">';
+    const copy = html.replace('</head>', duplicate + '</head>');
+    assert.notEqual(copy, html, '/work/ canonical mutation must change the fixture');
+    assert.throws(() => checkPage('/work/', copy), /\/work\/ expected one canonical link/);
+  }
+});
+
+test('sitemap diagnostics reject the explicit projects redirect file', () => {
+  const path = '/sitemap-0.xml';
+  const xml = read(path);
+  const redirect = '<url><loc>' + origin + '/projects/index.html</loc></url>';
+  const copy = xml.replace('</urlset>', redirect + '</urlset>');
+  assert.notEqual(copy, xml, path + ' redirect mutation must change the fixture');
+  assert.throws(() => checkSitemaps(file => file === path ? copy : read(file)), /\/projects\/index\.html sitemap/);
 });
