@@ -12,6 +12,16 @@ const routes = ['/', '/about/', '/work/', '/manifesto/', '/artifacts/'];
 const read = path => readFileSync(`dist${path}`, 'utf8');
 const text = node => node.children.map(child => child.value ?? text(child)).join('').trim();
 
+// Recover attributes on generated meta start tags that UltraHTML leaves unparsed.
+function readMetaAttributes(html, { start, end }) {
+  const parser = sax.parser(false, { lowercase: true });
+  let attributes;
+  parser.onopentag = tag => { attributes = tag.attributes; };
+  parser.write(html.slice(start, end)).close();
+  assert.ok(attributes, 'Expected attributes from the rendered meta start tag');
+  return attributes;
+}
+
 // Normalize a test-only view of the rendered HTML and keep inert content out of selectors.
 function parseHtml(html) {
   const document = parse(html);
@@ -19,7 +29,8 @@ function parseHtml(html) {
     if (node.type !== ELEMENT_NODE) return;
     node.name = node.name.toLowerCase();
     const attributes = Object.create(null);
-    for (const [name, value] of Object.entries(node.attributes)) {
+    const source = node.name === 'meta' ? readMetaAttributes(html, node.loc[0]) : node.attributes;
+    for (const [name, value] of Object.entries(source)) {
       attributes[name.toLowerCase()] ??= value;
     }
     node.attributes = attributes;
@@ -419,3 +430,15 @@ test('redirect diagnostics require active noindex outside a template', () => {
   assert.notEqual(copy, html, path + ' template mutation must change the fixture');
   assert.throws(() => checkNoindex(path, copy), /\/projects\/index\.html noindex/);
 });
+
+for (const [label, meta] of [
+  ['unquoted attributes', '<meta name=robots content=noindex>'],
+  ['a numeric character reference', '<meta name="robots" content="n&#111;index">'],
+]) {
+  test('robots diagnostics detect noindex with ' + label, () => {
+    const html = read('/work/index.html');
+    const copy = html.replace('</head>', meta + '</head>');
+    assert.notEqual(copy, html, '/work/ robots mutation must change the fixture');
+    assert.throws(() => checkPage('/work/', copy), /\/work\/ robots/);
+  });
+}
