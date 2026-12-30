@@ -1,6 +1,71 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-const notes = (await getCollection('notes', ({ data }) => !data.draft)).sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+import { journalDrafts } from '../../data/journal';
+import '../../styles/journal.css';
+
+const published = await getCollection('notes', ({ data }) => !data.draft);
+const notes = published.filter(note => !note.data.journal)
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+const journal = [...published.filter(note => note.data.journal), ...await journalDrafts()]
+  .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
+const lead = journal.find(note => note.id === 'cursor-swarm-day');
+const others = journal.filter(note => note !== lead);
 ---
-<BaseLayout title="Notes" description="Technical notes from an AI/ML systems engineering practice."><section class="page-intro compact" aria-labelledby="notes-title"><p class="eyebrow">Writing / notes</p><h1 id="notes-title">Notes in progress.</h1><p>Short, practical field notes on systems work, research practice, and reproducibility.</p></section><div class="note-list">{notes.map((note) => <article class="note-entry"><div><p class="eyebrow">Note · {note.data.published.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</p><h2><a href={`/notes/${note.id}/`}>{note.data.title}</a></h2></div><p>{note.data.description}</p><a class="text-link" href={`/notes/${note.id}/`}>Read note <span aria-hidden="true">→</span></a></article>)}</div></BaseLayout>
+<BaseLayout title="Notes" description="Field notes on AI experiments, systems work, and the questions I keep coming back to." preloadSerif>
+  {journal.length > 0 && (
+    <section class="journal" aria-labelledby="journal-title">
+      <p class="eyebrow">Unexpected experiments</p>
+      <h1 id="journal-title">What if I <em>just tried it?</em></h1>
+      <p class="journal-intro">Sometimes I have a hypothesis. Sometimes I just want to see what happens when I let five AI assistants disagree about a fictional character.</p>
+      {lead && (
+        <article class="journal-lead">
+          <div>
+            <p class="eyebrow">{lead.data.journal} · Sep 15, 2026</p>
+            <h2><a href={`/notes/${lead.id}/`}>{lead.data.title}</a></h2>
+            <p>{lead.data.description}</p>
+          </div>
+          <figure>
+            <figcaption>How I follow a change</figcaption>
+            <ol>
+              <li>Pick a question</li>
+              <li>Dispatch the work</li>
+              <li>Inspect the commit</li>
+              <li>Can I reproduce it?</li>
+            </ol>
+          </figure>
+        </article>
+      )}
+      <div class="journal-grid">
+        {others.map(note => (
+          <article class="journal-entry">
+            <p class="eyebrow">{note.data.journal}</p>
+            <h2><a href={`/notes/${note.id}/`}>{note.data.title}</a></h2>
+            <p>{note.data.description}</p>
+          </article>
+        ))}
+      </div>
+    </section>
+  )}
+  <section aria-labelledby="notes-title">
+    {journal.length > 0 ? <h2 id="notes-title" class="journal-archive">Technical notes</h2> : (
+      <div class="page-intro compact">
+        <p class="eyebrow">Writing / notes</p>
+        <h1 id="notes-title">Notes in progress.</h1>
+        <p>Short, practical field notes on systems work, research practice, and reproducibility.</p>
+      </div>
+    )}
+    <div class="note-list">
+      {notes.map(note => (
+        <article class="note-entry">
+          <div>
+            <p class="eyebrow">Note · {note.data.published.toLocaleDateString('en-US', { month: 'short', year: 'numeric', timeZone: 'UTC' })}</p>
+            <h2><a href={`/notes/${note.id}/`}>{note.data.title}</a></h2>
+          </div>
+          <p>{note.data.description}</p>
+          <a class="text-link" href={`/notes/${note.id}/`}>Read note <span aria-hidden="true">→</span></a>
+        </article>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
