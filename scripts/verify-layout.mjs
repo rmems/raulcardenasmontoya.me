@@ -216,9 +216,9 @@ function serve(root) {
 
 // At default text size the whole career invitation should fit on short phones.
 // Enlarged text can scroll vertically and still gets the full overflow checks.
-async function checkCareerLinks(page, origin, failures) {
-  for (const [width, height] of [[320, 568], [360, 640], [375, 560]]) {
-    await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+async function checkCareerLinks(page, origin, failures, width, height) {
+  try {
+    await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: width < 900 });
     await page.navigate(origin + '/');
     await page.evaluate("Promise.all(document.getAnimations().filter(a => a.animationName === 'hero-rise').map(a => a.finished))");
     const bounds = await page.evaluate(`document.fonts.ready.then(() =>
@@ -234,6 +234,15 @@ async function checkCareerLinks(page, origin, failures) {
         failures.push(`/ at ${width}×${height}: ${box.selector} outside first viewport (bottom ${box.bottom ?? 'hidden'})`);
       }
     }
+    if (width === 480) {
+      const [normal, enlarged] = await page.evaluate(`['100%', '200%'].map(scale => {
+        document.documentElement.style.fontSize = scale;
+        return parseFloat(getComputedStyle(document.querySelector('#hero-title')).fontSize);
+      })`);
+      if (!(enlarged > normal)) failures.push(`/ at 480px: headline failed to grow from ${normal}px at 200% text`);
+    }
+  } catch (error) {
+    throw new Error(`Could not measure the homepage at ${width}×${height}`, { cause: error });
   }
 }
 
@@ -257,7 +266,10 @@ async function main() {
     const origin = `http://127.0.0.1:${server.address().port}`;
     chrome = await launchChrome({ binary: browser, extraArgs: ['--no-sandbox'] });
     const page = await openPage(chrome.connection);
-    await checkCareerLinks(page, origin, failures);
+    const careerViewports = [[320, 568], [360, 640], [375, 560], [480, 800], [667, 375], [1024, 600]];
+    for (const [width, height] of careerViewports) {
+      await checkCareerLinks(page, origin, failures, width, height);
+    }
     const measurements = [];
     const paths = await builtPagePaths(dist);
     for (const path of paths) {
