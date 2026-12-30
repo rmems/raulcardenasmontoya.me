@@ -2,11 +2,16 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { MARK_DARK, MARK_LIGHT, markShapes, renderFavicon } from '../src/brand/mark-source.mjs';
-import { BRAND_RASTERS, renderRaster } from '../src/brand/render.mjs';
+import { BRAND_RASTERS, escapeSvgText, renderRaster } from '../src/brand/render.mjs';
 
 // Normalise line endings so a CRLF checkout on Windows compares equal to the LF render.
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const readBytes = (path) => readFileSync(new URL(`../${path}`, import.meta.url));
+
+test('the social card escapes student titles in SVG text', () => {
+  assert.equal(escapeSvgText('AI & ML <student>'), 'AI &amp; ML &lt;student&gt;');
+  assert.match(read('scripts/build-social-card.mjs'), /escapeSvgText\(site\.title\)/);
+});
 
 test('favicon.svg is the committed render of the brand source', () => {
   assert.equal(read('public/favicon.svg'), renderFavicon(), 'regenerate with: npm run build:brand');

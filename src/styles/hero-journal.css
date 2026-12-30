@@ -255,7 +255,9 @@
   font-family: var(--serif);
   /* Scale from a 2.6rem tablet headline, with a continuous adjustment for
      narrower or shorter screens so zoom never drops a breakpoint floor. */
-  font-size: clamp(1.4rem, 2.6rem + min((100vw - 768px) / 25, (100vh - 620px) / 18), 3.25rem);
+  --title-width-size: max(1.4rem, 2.6rem + (100vw - 768px) / 25);
+  --title-height-size: clamp(2.1rem, 2.6rem + (100vh - 620px) / 18, 2.75rem);
+  font-size: min(var(--title-width-size), var(--title-height-size));
   overflow-wrap: anywhere;
   font-weight: 400;
   letter-spacing: -0.015em;

@@ -265,8 +265,8 @@ async function checkHeadlineZoom(page, failures) {
       sizes.push(fontSize * zoom);
     }
     const grows = sizes.every((size, index) => index === 0 || size >= sizes[index - 1]);
-    if (!grows || sizes.at(-1) <= sizes[0]) {
-      failures.push(`Homepage headline shrank or failed to grow at 100%, 125%, 175%, 200% zoom: ${sizes.join(' → ')}px`);
+    if (!grows || sizes.at(-1) < 1.5 * sizes[0]) {
+      failures.push(`Homepage headline shrank or grew less than 50% across 100%, 125%, 175%, 200% zoom: ${sizes.join(' → ')}px`);
     }
   } catch (error) {
     throw new Error('Could not measure homepage headline across the zoom breakpoint', { cause: error });

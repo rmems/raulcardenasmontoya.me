@@ -11,6 +11,10 @@ export { renderFavicon } from './mark-source.mjs';
 const require = createRequire(new URL('../../node_modules/astro/package.json', import.meta.url));
 const sharp = require('sharp');
 
+export function escapeSvgText(text) {
+  return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+}
+
 /** The committed raster exports under public/, each rendered from the mark source. */
 export const BRAND_RASTERS = Object.freeze([
   Object.freeze({ file: 'favicon-32.png', size: 32 }),

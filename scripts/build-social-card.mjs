@@ -3,6 +3,7 @@
 // Run: node scripts/build-social-card.mjs
 import { readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { escapeSvgText } from '../src/brand/render.mjs';
 import { site } from '../src/data/site.ts';
 import { renderRasterSource } from '../src/brand/mark-source.mjs';
 const require_from = () => new URL('../node_modules/astro/package.json', import.meta.url);
@@ -31,7 +32,7 @@ const ring = `<svg width="${W}" height="${H}" xmlns="http://www.w3.org/2000/svg"
   <g font-family="Segoe UI, Helvetica, Arial, sans-serif" fill="#0f172a">
     <text x="530" y="285" font-size="68" font-weight="700">Raul Cardenas</text>
     <text x="530" y="365" font-size="68" font-weight="700">Montoya</text>
-    <text x="532" y="430" font-size="34" fill="#4f46e5">${site.title}</text>
+    <text x="532" y="430" font-size="34" fill="#4f46e5">${escapeSvgText(site.title)}</text>
     <text x="532" y="490" font-size="26" fill="#5b6474">raulcardenasmontoya.me</text>
   </g>
 </svg>`;
