@@ -66,7 +66,7 @@
   align-items: start;
   min-height: 0;
   /* Let spacing expand gradually as the viewport gains height. */
-  --hero-room: max(0px, 10vh - 4rem);
+  --hero-room: max(0px, 10vh - 4.6rem);
   padding: min(0.65rem + 2.5 * var(--hero-room), 5vw, 4rem) 0 clamp(1.8rem, 3vw, 2.4rem);
   border-bottom: 1px solid var(--ink);
 }
@@ -253,7 +253,7 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: min(0.65rem + 3.9vw, 0.65rem + 5vh, 3.75rem);
+  font-size: clamp(2.6rem, 0.5rem + 2.7vw, 3.25rem);
   font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 1.06;
@@ -268,7 +268,24 @@
   font-style: italic;
 }
 
-.live-hero--journal .hero-lede { max-width: 32rem; margin: 1.5rem 0 0; color: var(--ink); font-size: 1.15rem; line-height: 1.55; }
+@media (max-width: 767px) {
+  .live-hero--journal .hero.hero-live h1 {
+    font-size: clamp(1.4rem, min(0.65rem + 3.9vw, 0.65rem + 5vh), 2.6rem);
+  }
+}
+
+.live-hero--journal .hero-mission {
+  max-width: 55ch;
+  margin-top: 1.25rem;
+  border-inline-start: 2px solid var(--j-red);
+  padding-inline-start: 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.live-hero--journal .hero-mission p { margin: 0; }
+.live-hero--journal .hero-mission p + p { margin-top: 0.75rem; }
+
+.live-hero--journal .hero-lede { max-width: 32rem; margin: 1.5rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; }
 
 .live-hero--journal .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 1.8rem; margin: min(0.6rem + var(--hero-room), 1.8rem) 0 0; }
 .hero-cta { font-family: var(--serif); font-size: 1.2rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
@@ -321,7 +338,6 @@
   .live-hero--journal .hero-id { margin-bottom: min(0.45rem + var(--hero-room), 0.8rem); }
   .live-hero--journal .hero-actions { margin-top: min(0.6rem + var(--hero-room), 0.7rem); }
   .live-hero--journal .hero-looking { margin-top: min(0.5rem + var(--hero-room), 0.65rem); padding-top: min(0.4rem + var(--hero-room), 0.55rem); }
-  .live-hero--journal .hero-lede { font-size: 1.05rem; }
   /* Callouts would crowd the ring at this size; the caption carries them. */
   .live-hero--journal .hero-callouts { display: none; }
   .live-hero--journal .hero-mesh-static,
@@ -330,6 +346,16 @@
   .live-hero--journal[data-controls='on'] .hero-live > .hero-heading,
   .live-hero--journal[data-controls='on'] .hero-live > .hero-text { display: none; }
   .live-hero--journal[data-controls='on'] .hero-live > .hero-mesh { margin-top: 0; }
+}
+
+/* Keep career links in reach when the mission needs more room than the first screen. */
+@media (max-height: 780px), (max-width: 400px) and (max-height: 820px) {
+  .live-hero--journal .hero-live > .hero-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .live-hero--journal .hero-text > .hero-mission { order: 4; }
+  .live-hero--journal .hero-text > .hero-lede { order: 5; }
 }
 
 @media (forced-colors: active) {

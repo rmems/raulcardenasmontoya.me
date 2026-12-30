@@ -238,12 +238,15 @@ async function checkCareerLinks(page, origin, failures, width, height) {
       })
     )`);
     checkCareerBounds(bounds, width, height, failures);
-    if (width === 480) {
+    if (width === 480 || width === 768) {
       const [normal, enlarged] = await page.evaluate(`['100%', '200%'].map(scale => {
         document.documentElement.style.fontSize = scale;
         return parseFloat(getComputedStyle(document.querySelector('#hero-title')).fontSize);
       })`);
-      if (!(enlarged > normal)) failures.push(`/ at 480px: headline failed to grow from ${normal}px at 200% text`);
+      const scales = width === 768 ? enlarged >= normal * 2 : enlarged > normal;
+      if (!scales) {
+        failures.push(`/ at ${width}px: headline grew from ${normal}px to ${enlarged}px at 200% text`);
+      }
     }
   } catch (error) {
     throw new Error(`Could not measure the homepage at ${width}×${height}`, { cause: error });
@@ -291,8 +294,8 @@ async function main() {
     chrome = await launchChrome({ binary: browser, extraArgs: ['--no-sandbox'] });
     const page = await openPage(chrome.connection);
     const careerViewports = [
-      [320, 568], [360, 640], [375, 560], [480, 800], [667, 375], [720, 400],
-      [1024, 600], [1024, 640], [1024, 641], [1152, 640], [1280, 650],
+      [320, 568], [360, 640], [375, 560], [390, 844], [480, 800], [667, 375], [720, 400], [768, 800],
+      [1024, 600], [1024, 640], [1024, 641], [1152, 640], [1280, 650], [1440, 900],
     ];
     for (const [width, height] of careerViewports) {
       await checkCareerLinks(page, origin, failures, width, height);
