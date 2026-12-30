@@ -19,4 +19,10 @@ The [NeuroPulse experiment gallery](https://github.com/rmems/NeuroPulse.jl/blob/
 
 The routing hypothesis failed its stated test on this grid. The extra step also missed more handoffs. These measurements describe a synthetic setup. They leave open what would happen on a recorded neural trace.
 
-I like this result because it gives me a better question. Which part of the router pulls attention away from the target? In the gallery, the version with the surprise term switched off actually ranked the target first more often than temporal attention alone. I’d start there. I want to replay a handoff and see whether a sudden distraction looks more interesting to the router than the signal I’m trying to follow.
+## Did switching off surprise fix it?
+
+With the surprise term switched off, the router scored **60.65%** on strict top-1. I could stop there and make it sound like I’d found a winner.
+
+But how much attention did the target actually get? Its mean share fell from **0.48883** with temporal attention alone to **0.17164** with that router. A target can win first place even when it gets very little of the total. The experiment required both measures to improve, so this version failed the joint rule and wasn’t selected.
+
+Now I want to replay a handoff and see whether a sudden distraction looks more interesting to the router than the signal I’m trying to follow.

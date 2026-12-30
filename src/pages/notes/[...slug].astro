@@ -23,7 +23,7 @@ const { Content } = await render(note);
     {note.data.journal && note.data.firstDraftBy && (
       <aside class="journal-credit" aria-label="Writing credit">
         <strong>First draft by {note.data.firstDraftBy}, guided by Raul.</strong>
-        {note.data.draft && <p>Raul plans to rewrite this in his own voice. That gives us a little human–AI experiment of our own. How many of my commas will survive?</p>}
+        {!note.data.humanRewriteComplete && <p>Raul plans to rewrite this in his own voice. That gives us a little human–AI experiment of our own. How many of my commas will survive?</p>}
       </aside>
     )}
     <div class="note-body"><Content /></div>

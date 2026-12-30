@@ -55,6 +55,14 @@
 .journal-article { margin-inline: auto; overflow-wrap: anywhere; }
 .journal-article h1 { font-size: clamp(2.4rem, 6vw, 5rem); }
 .journal-article .note-body { padding-bottom: 2rem; }
+.journal-article blockquote {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-inline-start: 3px solid var(--teal-text);
+  background: var(--surface-raised);
+  font: italic 1.4rem/1.4 var(--serif);
+}
+.journal-article blockquote p:last-child { margin-bottom: 0; }
 .journal-credit {
   max-width: 40rem;
   margin-top: 1.75rem;

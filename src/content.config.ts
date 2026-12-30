@@ -10,7 +10,8 @@ const notes = defineCollection({
     published: z.coerce.date(),
     eventDate: z.coerce.date().optional(),
     firstDraftBy: z.string().optional(),
-    journal: z.enum(['Field report', 'Informal observation', 'Measured result', 'Proposed experiment']).optional(),
+    humanRewriteComplete: z.boolean().default(false),
+    journal: z.enum(['Field report', 'Diary', 'Informal observation', 'Measured result', 'Proposed experiment']).optional(),
   }),
 });
 export const collections = { notes };
