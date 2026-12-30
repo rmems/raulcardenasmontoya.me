@@ -35,6 +35,46 @@ main:has(.about-profile) .page-intro > p:last-of-type {
   line-height: 1.55;
 }
 
+.about-research {
+  border-top: 1px solid var(--ink);
+  padding: 2rem 0 clamp(2rem, 5vw, 4rem);
+  overflow-wrap: anywhere;
+}
+
+.about-research h2,
+.research-areas h3 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 550;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
+.about-research h2 { font-size: clamp(2rem, 4vw, 3.5rem); }
+.about-research p { margin: 0.85rem 0 0; }
+.about-research > p { max-width: 66ch; font-size: 1.1rem; }
+.research-areas {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.75rem;
+  margin-top: 2rem;
+}
+.research-areas > div { border-top: 1px solid var(--line-strong); padding-top: 1rem; }
+.research-areas h3 { font-size: 1.55rem; color: var(--j-red); }
+
+.research-purpose {
+  margin-top: 1.75rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 2px solid var(--j-red);
+  max-width: 70ch;
+}
+.research-purpose p:first-child { font: italic 1.35rem/1.4 var(--serif); }
+.about-research .research-credit { color: var(--muted); font-size: 0.85rem; }
+
+@media (max-width: 60rem) {
+  .research-areas { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* --- Profile layout ------------------------------------------------------ */
 
 .about-profile {

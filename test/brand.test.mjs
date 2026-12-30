@@ -44,7 +44,7 @@ test('the header, icon links, JSON-LD image and social card all come from the on
   assert.match(layout, /rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"/);
   assert.match(layout, /rel="icon" href="\/favicon-32\.png" type="image\/png" sizes="32x32"/);
   assert.match(layout, /rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
-  assert.match(layout, /image: new URL\('\/assets\/raul-cardenas-montoya-512\.jpg', Astro\.site\)\.href/);
+  assert.match(layout, /image: new URL\('\/assets\/raul-cardenas-montoya-work-512\.jpg', Astro\.site\)\.href/);
   for (const raster of BRAND_RASTERS) {
     assert.match(layout, new RegExp(`href="/${raster.file.replace('.', '\\.')}"`), `${raster.file} is not linked from the layout`);
   }

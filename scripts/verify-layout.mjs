@@ -222,7 +222,7 @@ function checkCareerBounds(bounds, width, height, failures) {
   }
 }
 
-// At default text size the whole career invitation should fit on short phones.
+// Keep the résumé, contact link and education line visible on short phones.
 // Enlarged text can scroll vertically and still gets the full overflow checks.
 async function checkCareerLinks(page, origin, failures, width, height) {
   try {
@@ -230,7 +230,7 @@ async function checkCareerLinks(page, origin, failures, width, height) {
     await page.navigate(origin + '/');
     await page.evaluate("Promise.all(document.getAnimations().filter(a => a.animationName === 'hero-rise').map(a => a.finished))");
     const bounds = await page.evaluate(`document.fonts.ready.then(() =>
-      ['.hero-cta--primary', '.hero-cta--secondary', '.hero-looking'].map(selector => {
+      ['.hero-cta--primary', '.hero-cta--secondary', '.hero-place'].map(selector => {
         const element = document.querySelector(selector);
         if (!element?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return { selector };
         const { top, bottom, height } = element.getBoundingClientRect();
@@ -257,16 +257,16 @@ async function checkCareerLinks(page, origin, failures, width, height) {
 async function checkHeadlineZoom(page, failures) {
   try {
     const sizes = [];
-    for (const zoom of [1, 1.25, 2]) {
+    for (const zoom of [1, 1.25, 1.75, 2]) {
       await page.send('Emulation.setDeviceMetricsOverride', {
-        width: 1440 / zoom, height: 800 / zoom, deviceScaleFactor: zoom, mobile: false,
+        width: Math.round(1440 / zoom), height: Math.round(800 / zoom), deviceScaleFactor: zoom, mobile: false,
       });
       const fontSize = await page.evaluate("parseFloat(getComputedStyle(document.querySelector('#hero-title')).fontSize)");
       sizes.push(fontSize * zoom);
     }
-    const [normal, intermediate, doubled] = sizes;
-    if (!(normal <= intermediate && intermediate <= doubled && normal < doubled)) {
-      failures.push(`Homepage headline shrank or failed to grow at 100%, 125%, 200% zoom: ${sizes.join(' → ')}px`);
+    const grows = sizes.every((size, index) => index === 0 || size >= sizes[index - 1]);
+    if (!grows || sizes.at(-1) <= sizes[0]) {
+      failures.push(`Homepage headline shrank or failed to grow at 100%, 125%, 175%, 200% zoom: ${sizes.join(' → ')}px`);
     }
   } catch (error) {
     throw new Error('Could not measure homepage headline across the zoom breakpoint', { cause: error });
@@ -295,7 +295,7 @@ async function main() {
     const page = await openPage(chrome.connection);
     const careerViewports = [
       [320, 568], [360, 640], [375, 560], [390, 844], [480, 800], [667, 375], [720, 400], [768, 800],
-      [1024, 600], [1024, 640], [1024, 641], [1152, 640], [1280, 650], [1440, 900],
+      [320, 821], [901, 520], [901, 780], [901, 781], [1024, 600], [1024, 640], [1024, 641], [1152, 640], [1280, 650], [1440, 900],
     ];
     for (const [width, height] of careerViewports) {
       await checkCareerLinks(page, origin, failures, width, height);

@@ -12,17 +12,17 @@ const personJsonLd = {
   '@context': 'https://schema.org',
   '@type': 'Person',
   name: site.fullName,
-  jobTitle: site.title,
+  affiliation: { '@type': 'CollegeOrUniversity', name: 'Western Governors University' },
   url: new URL('/', Astro.site).href,
   // The Person's image is the profile photo, the same one the social card carries.
-  image: new URL('/assets/raul-cardenas-montoya-512.jpg', Astro.site).href,
+  image: new URL('/assets/raul-cardenas-montoya-work-512.jpg', Astro.site).href,
   description: site.description,
   sameAs: Object.values(site.social),
   ...(site.email ? { email: site.email } : {}),
 };
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site);
 const socialImage = new URL('/assets/social-card.png', Astro.site);
-// The card's alt names the same title the JSON-LD and the <title> use, so no metadata source disagrees.
+// Keep the social preview and page title in sync.
 const socialImageAlt = `${site.fullName} — ${site.title}, raulcardenasmontoya.me`;
 ---
 <!doctype html>
