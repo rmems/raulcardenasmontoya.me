@@ -8,7 +8,13 @@ draft: true
 published: 2026-12-29
 ---
 
-I gave Astra a little creative freedom with my avatar. Apparently I should’ve specified which parts of me were open to interpretation.
+I wanted Moontower Heat to be a third-person, open-world action game set in modern Austin. I wanted to know my way around downtown well enough to miss a turn in the game and immediately know which street I should’ve taken.
+
+So the plan was to start with real map data, give players the freedom of GTA, get the action to feel like Max Payne 3, and make walking, running and driving feel natural. Seemed reasonable.
+
+I genuinely thought sending Astra clips of me playing GTA VI would make it write better code. In my head, if I took a corner just right, Astra could pause the video and read the suspension settings off the pavement.
+
+I was so busy wondering whether I’d recognize Austin that I forgot to ask whether I’d recognize the driver.
 
 <blockquote><p>Man Astra first had me as Raul to Alejando to now Chun Lee or Ghenis Khan smh 🤦‍♀️</p></blockquote>
 
