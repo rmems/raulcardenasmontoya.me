@@ -619,7 +619,7 @@ test('the homepage hero hosts the live demo static-first and traces it to its cr
 
   // The hero copy stays in the page and is the first thing in the island.
   assert.match(page, /<NeuromorphicDemo compact journal>\s*<div class="hero-heading" slot="heading">/);
-  assert.match(page, /<h1 id="hero-title">I build infrastructure for agentic systems, synthetic data, and <em>model evaluation\.<\/em><\/h1>/);
+  assert.match(page, /<h1 id="hero-title">An experimental AI research engineer interested in the emergence, adaptation, behavior and reliability of <em>artificial intelligence\.<\/em><\/h1>/);
   // The two actions: the résumé (the primary) and the contact route that
   // carries the address, each with its own class.
   assert.match(page, /<div class="hero-actions"><a class="hero-cta hero-cta--primary" href=\{site\.resumePath\}/);
