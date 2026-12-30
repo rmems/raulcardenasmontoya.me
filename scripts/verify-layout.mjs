@@ -250,18 +250,21 @@ async function checkCareerLinks(page, origin, failures, width, height) {
   }
 }
 
-// Model desktop browser zoom by halving the CSS viewport and doubling the pixel scale.
+// Model desktop zoom by scaling the CSS viewport and pixel density together.
 async function checkHeadlineZoom(page, failures) {
   try {
     const sizes = [];
-    for (const zoom of [1, 2]) {
+    for (const zoom of [1, 1.25, 2]) {
       await page.send('Emulation.setDeviceMetricsOverride', {
         width: 1440 / zoom, height: 800 / zoom, deviceScaleFactor: zoom, mobile: false,
       });
       const fontSize = await page.evaluate("parseFloat(getComputedStyle(document.querySelector('#hero-title')).fontSize)");
       sizes.push(fontSize * zoom);
     }
-    if (!(sizes[1] > sizes[0])) failures.push(`Homepage headline failed to grow at 200% zoom: ${sizes.join(' → ')}px`);
+    const [normal, intermediate, doubled] = sizes;
+    if (!(normal <= intermediate && intermediate <= doubled && normal < doubled)) {
+      failures.push(`Homepage headline shrank or failed to grow at 100%, 125%, 200% zoom: ${sizes.join(' → ')}px`);
+    }
   } catch (error) {
     throw new Error('Could not measure homepage headline across the zoom breakpoint', { cause: error });
   }
@@ -287,7 +290,10 @@ async function main() {
     const origin = `http://127.0.0.1:${server.address().port}`;
     chrome = await launchChrome({ binary: browser, extraArgs: ['--no-sandbox'] });
     const page = await openPage(chrome.connection);
-    const careerViewports = [[320, 568], [360, 640], [375, 560], [480, 800], [667, 375], [720, 400], [1024, 600]];
+    const careerViewports = [
+      [320, 568], [360, 640], [375, 560], [480, 800], [667, 375], [720, 400],
+      [1024, 600], [1024, 640], [1024, 641], [1152, 640], [1280, 650],
+    ];
     for (const [width, height] of careerViewports) {
       await checkCareerLinks(page, origin, failures, width, height);
     }

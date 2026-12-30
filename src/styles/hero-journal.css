@@ -65,7 +65,9 @@
   row-gap: 0;
   align-items: start;
   min-height: 0;
-  padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(1.8rem, 3vw, 2.4rem);
+  /* Let spacing expand gradually as the viewport gains height. */
+  --hero-room: max(0px, 10vh - 4rem);
+  padding: min(0.65rem + 2.5 * var(--hero-room), 5vw, 4rem) 0 clamp(1.8rem, 3vw, 2.4rem);
   border-bottom: 1px solid var(--ink);
 }
 
@@ -242,7 +244,7 @@
 }
 
 /* ---------- Copy ---------- */
-.live-hero--journal .hero-id { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; margin: 0 0 1.6rem; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.live-hero--journal .hero-id { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; margin: 0 0 min(0.45rem + var(--hero-room), 1.6rem); color: var(--muted); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .live-hero--journal .hero-name { display: none; }
 .live-hero--journal .hero-role { color: var(--muted); }
 .live-hero--journal .hero-role::before { display: none; }
@@ -251,7 +253,7 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(2.6rem, 4vw, 3.75rem);
+  font-size: min(0.65rem + 3.9vw, 0.65rem + 5vh, 3.75rem);
   font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 1.06;
@@ -268,14 +270,14 @@
 
 .live-hero--journal .hero-lede { max-width: 32rem; margin: 1.5rem 0 0; color: var(--ink); font-size: 1.15rem; line-height: 1.55; }
 
-.live-hero--journal .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 1.8rem; margin: 1.8rem 0 0; }
+.live-hero--journal .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 1.8rem; margin: min(0.6rem + var(--hero-room), 1.8rem) 0 0; }
 .hero-cta { font-family: var(--serif); font-size: 1.2rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 .hero-cta--primary { color: var(--ink); font-weight: 600; text-decoration-color: var(--j-red); text-decoration-thickness: 2px; }
 .hero-cta--secondary { color: var(--muted); }
 .hero-cta:hover { color: var(--j-red); }
 .hero-cta:focus-visible { outline: 2px solid var(--j-red); outline-offset: 3px; }
 
-.live-hero--journal .hero-looking { margin: 1.8rem 0 0; padding-top: 1rem; border-top: 1px solid var(--j-rule); color: var(--ink); font-family: var(--mono); font-size: 0.8rem; line-height: 1.6; }
+.live-hero--journal .hero-looking { margin: min(0.5rem + var(--hero-room), 1.8rem) 0 0; padding-top: min(0.4rem + var(--hero-room), 1rem); border-top: 1px solid var(--j-rule); color: var(--ink); font-family: var(--mono); font-size: 0.8rem; line-height: min(1.4em + var(--hero-room), 1.6em); }
 .live-hero--journal .hero-looking-label { margin-right: 0.6rem; padding: 0; border: 0; color: var(--j-red); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .live-hero--journal .hero-place { margin: 0.4rem 0 0; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em; }
 
@@ -315,11 +317,10 @@
   .live-hero--journal .hero-live > .hero-text { display: block; order: 0; }
   .live-hero--journal .hero-live > .hero-heading,
   .live-hero--journal .hero-live > .hero-mesh { order: 0; }
-  .live-hero--journal .hero.hero-live { padding-top: 1.75rem; }
-  .live-hero--journal .hero.hero-live h1 { font-size: min(0.65rem + 3.9vw, 2.6rem); }
-  .live-hero--journal .hero-id { margin-bottom: 0.8rem; }
-  .live-hero--journal .hero-actions { margin-top: 0.7rem; }
-  .live-hero--journal .hero-looking { margin-top: 0.65rem; padding-top: 0.55rem; }
+  .live-hero--journal .hero.hero-live { padding-top: min(0.65rem + var(--hero-room), 1.75rem); }
+  .live-hero--journal .hero-id { margin-bottom: min(0.45rem + var(--hero-room), 0.8rem); }
+  .live-hero--journal .hero-actions { margin-top: min(0.6rem + var(--hero-room), 0.7rem); }
+  .live-hero--journal .hero-looking { margin-top: min(0.5rem + var(--hero-room), 0.65rem); padding-top: min(0.4rem + var(--hero-room), 0.55rem); }
   .live-hero--journal .hero-lede { font-size: 1.05rem; }
   /* Callouts would crowd the ring at this size; the caption carries them. */
   .live-hero--journal .hero-callouts { display: none; }
@@ -329,15 +330,6 @@
   .live-hero--journal[data-controls='on'] .hero-live > .hero-heading,
   .live-hero--journal[data-controls='on'] .hero-live > .hero-text { display: none; }
   .live-hero--journal[data-controls='on'] .hero-live > .hero-mesh { margin-top: 0; }
-}
-
-/* Reserve room for the career invitation in short landscape viewports. */
-@media (max-height: 640px) {
-  .live-hero--journal .hero.hero-live h1 { font-size: min(0.65rem + 3.9vw, 1.9rem); }
-  .live-hero--journal .hero.hero-live { padding-top: 0.65rem; }
-  .live-hero--journal .hero-id { margin-bottom: 0.45rem; }
-  .live-hero--journal .hero-actions { margin-top: 0.6rem; }
-  .live-hero--journal .hero-looking { margin-top: 0.5rem; padding-top: 0.4rem; line-height: 1.4; }
 }
 
 @media (forced-colors: active) {
