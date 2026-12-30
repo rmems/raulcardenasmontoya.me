@@ -8,6 +8,8 @@ const notes = defineCollection({
     description: z.string(),
     draft: z.boolean().default(true),
     published: z.coerce.date(),
+    eventDate: z.coerce.date().optional(),
+    firstDraftBy: z.string().optional(),
     journal: z.enum(['Field report', 'Informal observation', 'Measured result', 'Proposed experiment']).optional(),
   }),
 });

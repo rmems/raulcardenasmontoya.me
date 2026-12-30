@@ -2,16 +2,19 @@
 title: "Could I guess the job advice before I got it?"
 description: "I asked AI assistants where I’d fit in. Halfway through, I started trying to predict their picks."
 journal: "Informal observation"
-# AI-assisted editorial draft for Raul’s review. Confirm the date before publication.
+firstDraftBy: "GPT-6.3 Astra"
+# Confirm the date before publication.
 draft: true
 published: 2026-12-29
 ---
 
 It started as a career question. If you knew what I like to build, which company would you point me toward?
 
-ChatGPT picked Anthropic. Grok picked xAI. Somewhere in there I caught myself trying to guess the next recommendation before I read it. Now I had another question. How much of the answer was I putting into the prompt?
+ChatGPT picked Anthropic. Before asking the others, I tried to call it. I figured Claude would pick Anthropic and Grok would pick xAI. Grok did pick xAI. For a minute I thought I had this game figured out.
 
-When I shifted which interests I emphasized, the recommendations moved too. I was changing the question as I went, which makes for a pretty good conversation and a pretty lousy controlled comparison.
+Then the question got more specific. When the focus shifted to neuromorphic engineering, Innatera came up first in Grok’s ranking. That was the interesting part. Where would I most enjoy doing research? Where does the work I can show today make the strongest case for hiring me? I’d been asking for one answer to both.
+
+In August I brought one assistant’s reasoning into another conversation and asked about the rankings again. That makes it hard to tell how much of the change came from the assistant and how much came from me.
 
 ## The part I’d try again
 

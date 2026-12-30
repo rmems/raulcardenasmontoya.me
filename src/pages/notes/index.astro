@@ -21,7 +21,14 @@ const others = journal.filter(note => note !== lead);
       {lead && (
         <article class="journal-lead">
           <div>
-            <p class="eyebrow">{lead.data.journal} · Sep 15, 2026</p>
+            <p class="eyebrow">
+              {lead.data.journal}
+              {lead.data.eventDate && (
+                <time datetime={lead.data.eventDate.toISOString().slice(0, 10)}>
+                  · {lead.data.eventDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}
+                </time>
+              )}
+            </p>
             <h2><a href={`/notes/${lead.id}/`}>{lead.data.title}</a></h2>
             <p>{lead.data.description}</p>
           </div>

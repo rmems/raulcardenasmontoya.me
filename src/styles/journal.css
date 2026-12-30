@@ -55,6 +55,16 @@
 .journal-article { margin-inline: auto; overflow-wrap: anywhere; }
 .journal-article h1 { font-size: clamp(2.4rem, 6vw, 5rem); }
 .journal-article .note-body { padding-bottom: 2rem; }
+.journal-credit {
+  max-width: 40rem;
+  margin-top: 1.75rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--accent);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.journal-credit strong { color: var(--ink); }
+.journal-credit p { margin: 0.35rem 0 0; }
 
 @media (max-width: 760px) {
   .journal-lead, .journal-grid { grid-template-columns: minmax(0, 1fr); }

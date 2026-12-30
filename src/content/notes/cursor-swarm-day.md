@@ -2,7 +2,9 @@
 title: "What did I actually finish on Cursor Swarm Day?"
 description: "On September 15, 2026, I tried to get myself out of the business of starting every coding session by hand. It worked. Then I had to read the results."
 journal: "Field report"
-# AI-assisted editorial draft for Raul’s review. Confirm the date before publication.
+eventDate: 2026-09-15
+firstDraftBy: "GPT-6.3 Astra"
+# Confirm the date before publication.
 draft: true
 published: 2026-12-29
 ---
@@ -15,7 +17,9 @@ I’d pick a task, explain it, send it to Cursor, then go back for the next one.
 
 I kept my original conversation open and started two more ChatGPT Work sessions. I set the direction and decided what needed investigating. Agents researched the code, audited existing work and wrote up issues. Linear carried the assignments to Cursor Cloud, where coding agents worked on the implementation.
 
-The queue grew. Now I could spend my time on the question I actually cared about. If I put these changes together, would they work?
+Once the sessions were dispatching work in parallel, the queue filled up. For each ticket I now wanted a commit I could inspect and a test I could run.
+
+Getting code written had become the easy part. I still had to decide which changes belonged together, read the reviews and check what happened when those changes met.
 
 ## Follow one change
 

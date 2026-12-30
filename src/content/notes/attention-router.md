@@ -2,7 +2,8 @@
 title: "What if the extra router makes things worse?"
 description: "In a synthetic attention experiment, adding a routing step made the target harder to pick."
 journal: "Measured result"
-# AI-assisted editorial draft for Raul’s review. Confirm the date before publication.
+firstDraftBy: "GPT-6.3 Astra"
+# Confirm the date before publication.
 draft: true
 published: 2026-12-29
 ---
@@ -18,4 +19,4 @@ The [NeuroPulse experiment gallery](https://github.com/rmems/NeuroPulse.jl/blob/
 
 The routing hypothesis failed its stated test on this grid. The extra step also missed more handoffs. These measurements describe a synthetic setup. They leave open what would happen on a recorded neural trace.
 
-I like this result because it gives me a better question. Which part of the router pulls attention away from the target? The gallery also reports a run with the surprise term switched off. That’s the comparison I’d look at first before adding another moving part.
+I like this result because it gives me a better question. Which part of the router pulls attention away from the target? In the gallery, the version with the surprise term switched off actually ranked the target first more often than temporal attention alone. I’d start there. I want to replay a handoff and see whether a sudden distraction looks more interesting to the router than the signal I’m trying to follow.
