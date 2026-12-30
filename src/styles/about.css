@@ -100,7 +100,7 @@ main:has(.about-profile) .page-intro > p:last-of-type {
   pointer-events: none;
 }
 
-/* --- Portrait: glass card, gradient frame, duotone-leaning photo --------- */
+/* --- Portrait: glass card and gradient frame --------- */
 
 .about-profile figure {
   margin: 0;
@@ -154,9 +154,6 @@ main:has(.about-profile) .page-intro > p:last-of-type {
   object-fit: cover;
   object-position: 45% 40%;
   border-radius: 12px;
-  /* Duotone-leaning treatment; a plain filter, so it simply renders
-     unfiltered where filters are unsupported. */
-  filter: saturate(0.86) contrast(1.06) sepia(0.14);
   transition: transform 320ms ease, opacity 320ms ease;
 }
 
@@ -388,10 +385,6 @@ main:has(.about-profile) .page-intro > p:last-of-type {
   .about-profile figure,
   .about-profile .prose blockquote {
     box-shadow: none;
-  }
-
-  .about-profile img {
-    filter: none;
   }
 
   .about-profile .prose strong {

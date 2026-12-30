@@ -479,12 +479,18 @@ test('site.ts has no null placeholders and the résumé PDF ships', () => {
   assert.equal(existsSync(new URL('../public/resume.pdf', import.meta.url)), true);
 });
 
-test('the about page includes a local, accessible portrait', () => {
-  for (const file of ['raul-cardenas-montoya-256.webp', 'raul-cardenas-montoya-512.webp', 'raul-cardenas-montoya-256.jpg', 'raul-cardenas-montoya-512.jpg']) {
-    assert.equal(existsSync(new URL(`../public/assets/${file}`, import.meta.url)), true, file);
+test('the homepage, About, Contact and Work share the same responsive portrait', () => {
+  const small = '/assets/raul-cardenas-montoya-work-256.jpg';
+  const large = '/assets/raul-cardenas-montoya-work-512.jpg';
+  for (const file of [small, large]) {
+    assert.ok(existsSync(new URL('../public' + file, import.meta.url)), file);
   }
-  assert.match(read('src/pages/about.astro'), /<source type="image\/webp" srcset="\/assets\/raul-cardenas-montoya-256\.webp 256w/);
-  assert.match(read('src/pages/about.astro'), /<img src="\/assets\/raul-cardenas-montoya-512\.jpg"/);
+  for (const route of ['index', 'about', 'contact', 'work']) {
+    const page = read('src/pages/' + route + '.astro');
+    assert.ok(page.includes('src="' + large + '"'), route);
+    assert.ok(page.includes('srcset="' + small + ' 256w, ' + large + ' 512w"'), route);
+    assert.doesNotMatch(page, /raul-cardenas-montoya-(256|512)\.(webp|jpg)/);
+  }
   // The width/height attributes would override aspect-ratio without this.
   assert.match(read('src/styles/about.css'), /\.about-profile img \{[^}]*height: auto;/);
   assert.match(read('src/pages/about.astro'), /alt="Raul Cardenas Montoya"/);
