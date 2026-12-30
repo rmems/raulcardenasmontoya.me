@@ -294,7 +294,7 @@ async function main() {
     chrome = await launchChrome({ binary: browser, extraArgs: ['--no-sandbox'] });
     const page = await openPage(chrome.connection);
     const careerViewports = [
-      [320, 568], [360, 640], [375, 560], [390, 844], [480, 800], [667, 375], [720, 400], [768, 800],
+      [320, 568], [360, 640], [375, 560], [390, 844], [480, 800], [568, 320], [667, 375], [720, 400], [768, 800],
       [320, 821], [901, 520], [901, 780], [901, 781], [1024, 600], [1024, 640], [1024, 641], [1152, 640], [1280, 650], [1440, 900],
     ];
     for (const [width, height] of careerViewports) {
