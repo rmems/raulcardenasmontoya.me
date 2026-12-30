@@ -214,6 +214,29 @@ function serve(root) {
   });
 }
 
+// At default text size the whole career invitation should fit on short phones.
+// Enlarged text can scroll vertically and still gets the full overflow checks.
+async function checkCareerLinks(page, origin, failures) {
+  for (const [width, height] of [[320, 568], [360, 640], [375, 560]]) {
+    await page.send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile: true });
+    await page.navigate(origin + '/');
+    await page.evaluate("Promise.all(document.getAnimations().filter(a => a.animationName === 'hero-rise').map(a => a.finished))");
+    const bounds = await page.evaluate(`document.fonts.ready.then(() =>
+      ['.hero-cta--primary', '.hero-cta--secondary', '.hero-looking'].map(selector => {
+        const element = document.querySelector(selector);
+        if (!element?.checkVisibility({ visibilityProperty: true, opacityProperty: true })) return { selector };
+        const { top, bottom, height } = element.getBoundingClientRect();
+        return { selector, top, bottom, height };
+      })
+    )`);
+    for (const box of bounds) {
+      if (!box.height || box.top < 0 || box.bottom > height) {
+        failures.push(`/ at ${width}×${height}: ${box.selector} outside first viewport (bottom ${box.bottom ?? 'hidden'})`);
+      }
+    }
+  }
+}
+
 async function main() {
   const browser = process.env.BROWSER_BIN;
   if (!browser || !isAbsolute(browser)) {
@@ -234,6 +257,7 @@ async function main() {
     const origin = `http://127.0.0.1:${server.address().port}`;
     chrome = await launchChrome({ binary: browser, extraArgs: ['--no-sandbox'] });
     const page = await openPage(chrome.connection);
+    await checkCareerLinks(page, origin, failures);
     const measurements = [];
     const paths = await builtPagePaths(dist);
     for (const path of paths) {

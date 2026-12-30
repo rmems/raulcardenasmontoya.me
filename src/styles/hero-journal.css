@@ -316,7 +316,7 @@
   .live-hero--journal .hero-live > .hero-heading,
   .live-hero--journal .hero-live > .hero-mesh { order: 0; }
   .live-hero--journal .hero.hero-live { padding-top: 1.75rem; }
-  .live-hero--journal .hero.hero-live h1 { font-size: min(9.6vw, 2.6rem); }
+  .live-hero--journal .hero.hero-live h1 { font-size: min(7.2vw, 2.6rem); }
   .live-hero--journal .hero-id { margin-bottom: 0.8rem; }
   .live-hero--journal .hero-actions { margin-top: 0.7rem; }
   .live-hero--journal .hero-looking { margin-top: 0.65rem; padding-top: 0.55rem; }
@@ -331,10 +331,9 @@
   .live-hero--journal[data-controls='on'] .hero-live > .hero-mesh { margin-top: 0; }
 }
 
-@media (max-width: 350px) {
+@media (max-width: 680px) and (max-height: 640px) {
   .live-hero--journal .hero.hero-live { padding-top: 0.65rem; }
   .live-hero--journal .hero-id { margin-bottom: 0.45rem; }
-  .live-hero--journal .hero.hero-live h1 { font-size: 7.2vw; }
   .live-hero--journal .hero-looking { line-height: 1.4; }
 }
 
