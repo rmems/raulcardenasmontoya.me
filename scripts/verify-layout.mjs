@@ -214,6 +214,14 @@ function serve(root) {
   });
 }
 
+function checkCareerBounds(bounds, width, height, failures) {
+  for (const box of bounds) {
+    if (!box.height || box.top < 0 || box.bottom > height) {
+      failures.push(`/ at ${width}×${height}: ${box.selector} outside first viewport (bottom ${box.bottom ?? 'hidden'})`);
+    }
+  }
+}
+
 // At default text size the whole career invitation should fit on short phones.
 // Enlarged text can scroll vertically and still gets the full overflow checks.
 async function checkCareerLinks(page, origin, failures, width, height) {
@@ -229,11 +237,7 @@ async function checkCareerLinks(page, origin, failures, width, height) {
         return { selector, top, bottom, height };
       })
     )`);
-    for (const box of bounds) {
-      if (!box.height || box.top < 0 || box.bottom > height) {
-        failures.push(`/ at ${width}×${height}: ${box.selector} outside first viewport (bottom ${box.bottom ?? 'hidden'})`);
-      }
-    }
+    checkCareerBounds(bounds, width, height, failures);
     if (width === 480) {
       const [normal, enlarged] = await page.evaluate(`['100%', '200%'].map(scale => {
         document.documentElement.style.fontSize = scale;
@@ -243,6 +247,23 @@ async function checkCareerLinks(page, origin, failures, width, height) {
     }
   } catch (error) {
     throw new Error(`Could not measure the homepage at ${width}×${height}`, { cause: error });
+  }
+}
+
+// Model desktop browser zoom by halving the CSS viewport and doubling the pixel scale.
+async function checkHeadlineZoom(page, failures) {
+  try {
+    const sizes = [];
+    for (const zoom of [1, 2]) {
+      await page.send('Emulation.setDeviceMetricsOverride', {
+        width: 1440 / zoom, height: 800 / zoom, deviceScaleFactor: zoom, mobile: false,
+      });
+      const fontSize = await page.evaluate("parseFloat(getComputedStyle(document.querySelector('#hero-title')).fontSize)");
+      sizes.push(fontSize * zoom);
+    }
+    if (!(sizes[1] > sizes[0])) failures.push(`Homepage headline failed to grow at 200% zoom: ${sizes.join(' → ')}px`);
+  } catch (error) {
+    throw new Error('Could not measure homepage headline across the zoom breakpoint', { cause: error });
   }
 }
 
@@ -266,10 +287,11 @@ async function main() {
     const origin = `http://127.0.0.1:${server.address().port}`;
     chrome = await launchChrome({ binary: browser, extraArgs: ['--no-sandbox'] });
     const page = await openPage(chrome.connection);
-    const careerViewports = [[320, 568], [360, 640], [375, 560], [480, 800], [667, 375], [1024, 600]];
+    const careerViewports = [[320, 568], [360, 640], [375, 560], [480, 800], [667, 375], [720, 400], [1024, 600]];
     for (const [width, height] of careerViewports) {
       await checkCareerLinks(page, origin, failures, width, height);
     }
+    await checkHeadlineZoom(page, failures);
     const measurements = [];
     const paths = await builtPagePaths(dist);
     for (const path of paths) {
