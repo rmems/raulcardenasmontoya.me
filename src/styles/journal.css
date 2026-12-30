@@ -77,3 +77,73 @@
 @media (max-width: 760px) {
   .journal-lead, .journal-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.journal-article .driver-pair {
+  margin: 1.8rem 0 2rem;
+  padding-block: .9rem 1.15rem;
+  border-block: 1px solid var(--line-strong);
+}
+.journal-article .driver-pair figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  margin-bottom: .85rem;
+}
+.journal-article .driver-pair figcaption em {
+  font: italic 500 clamp(1.35rem, 3vw, 1.95rem)/1.1 var(--serif);
+  color: var(--ink);
+}
+.journal-article .driver-pair figcaption span {
+  color: var(--teal-text);
+  font: 600 .73rem/1.45 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.journal-article .driver-frames {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(.5rem, 1.4vw, 1rem);
+}
+.journal-article .driver-frames .portrait {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+.journal-article .driver-pair .portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  position: absolute;
+  margin: 0;
+}
+.journal-article .driver-frames .driver-label {
+  margin: .8rem 0 0;
+  font: 500 clamp(1.08rem, 2vw, 1.45rem)/1.15 var(--serif);
+  color: var(--ink);
+}
+.journal-article .driver-frames .driver-label span {
+  display: block;
+  font: 600 .7rem/1.4 var(--mono);
+  color: var(--muted);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: .3rem;
+}
+.journal-article .driver-pair .driver-frames > div:first-child img {
+  width: 120%;
+  max-width: none;
+  height: 120%;
+  left: 0;
+  top: -4%;
+}
+.journal-article .driver-pair .driver-frames > div:last-child img {
+  width: 150%;
+  max-width: none;
+  height: 150%;
+  left: -25%;
+  top: -25%;
+}

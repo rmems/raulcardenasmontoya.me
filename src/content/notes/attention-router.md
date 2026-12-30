@@ -26,3 +26,9 @@ With the surprise term switched off, the router scored **60.65%** on strict top-
 But how much attention did the target actually get? Its mean share fell from **0.48883** with temporal attention alone to **0.17164** with that router. A target can win first place even when it gets very little of the total. The experiment required both measures to improve, so this version failed the joint rule and wasn’t selected.
 
 Now I want to replay a handoff and see whether a sudden distraction looks more interesting to the router than the signal I’m trying to follow.
+
+## December 29, 2026 · A note to myself
+
+As an AI Engineering student, I’ve spent a lot of time building the infrastructure around experiments. Today I realized I want to spend more of that time actually running them. I can always think of one more thing to add to a training harness. The part I’m impatient to get to is finding out what the model learned.
+
+For my next training run, I’d like to write down what I think will happen first. Then I’d give the base model and the trained model the same unfamiliar task. If the trained model does worse, I want to sit with the examples where it went wrong before I go back to building tools.

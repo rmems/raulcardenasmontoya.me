@@ -18,6 +18,28 @@ I was so busy wondering whether I’d recognize Austin that I forgot to ask whet
 
 <blockquote><p>Man Astra first had me as Raul to Alejando to now Chun Lee or Ghenis Khan smh 🤦‍♀️</p></blockquote>
 
+<figure class="driver-pair" aria-label="Reference photo and character render">
+  <figcaption><em>Same driver?</em><span>Moontower Heat</span></figcaption>
+  <div class="driver-frames">
+<div>
+<div class="portrait">
+
+![Raul in a blue and white shirt.](../../assets/moontower/raul-reference.webp)
+
+</div>
+<p class="driver-label"><span>Reference photo</span>Me.</p>
+</div>
+<div>
+<div class="portrait">
+
+![A front view of the Moontower Heat avatar.](../../assets/moontower/m7d2-neutral.webp)
+
+</div>
+<p class="driver-label"><span>M7D2 game render</span>Astra’s take on me.</p>
+</div>
+  </div>
+</figure>
+
 That was my running commentary on the character creator. Every time I checked back, it felt like somebody else had wandered into the shot. The awkward camera angle wasn’t doing the avatar any favors either.
 
 ## December 28, 2026 · 9:13 AM Central
