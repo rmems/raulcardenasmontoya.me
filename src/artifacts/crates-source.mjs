@@ -20,8 +20,9 @@ export const CRATE_GROUPS = Object.freeze([
   Object.freeze({
     key: 'snn-core',
     title: 'SNN core',
-    crates: Object.freeze(['neuromod', 'axon-encoder', 'synaptic-wiring', 'limbic-critic', 'plasticity-lab', 'kinetic-signals']),
+    crates: Object.freeze(['neuromod', 'axon-encoder', 'synaptic-wiring', 'limbic-critic', 'plasticity-lab', 'kinetic-signals', 'brainstem-daemon']),
   }),
+  Object.freeze({ key: 'hybrid-ann-snn', title: 'Hybrid ANN/SNN', crates: Object.freeze(['cortex-hybrid', 'hybrid-fusion']) }),
   Object.freeze({ key: 'hardware-io', title: 'Hardware and I/O', crates: Object.freeze(['silicon-bridge', 'myelin-accelerator']) }),
 ]);
 

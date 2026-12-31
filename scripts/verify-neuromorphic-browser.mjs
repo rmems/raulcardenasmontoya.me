@@ -209,8 +209,8 @@ const cargoMetadata = await stat(cargo);
 if (!cargoMetadata.isFile() || (cargoMetadata.mode & 0o111) === 0) {
   throw new Error(`expected an executable cargo binary at ${cargo}`);
 }
-if (run(wasmBindgen, ['--version']).trim() !== 'wasm-bindgen 0.2.126') {
-  throw new Error('wasm-bindgen-cli 0.2.126 is required for browser smoke coverage.');
+if (run(wasmBindgen, ['--version']).trim() !== 'wasm-bindgen 0.2.130') {
+  throw new Error('wasm-bindgen-cli 0.2.130 is required for browser smoke coverage.');
 }
 
 let output;

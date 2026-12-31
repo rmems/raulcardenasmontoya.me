@@ -30,7 +30,7 @@ backed by a small Rust crate (`crates/neuromorphic-adapter`). It deploys to GitH
 - Node: `engines` `>=22.23.4`; CI uses **22.23.4**. Install with `npm ci` (lockfile committed).
 - Rust **1.99.0** with target `wasm32-unknown-unknown` (crate `rust-toolchain.toml`, quality.yml),
   plus rustfmt and clippy.
-- `wasm-bindgen-cli` **0.2.126** (`cargo install wasm-bindgen-cli --version 0.2.126 --locked`).
+- `wasm-bindgen-cli` **0.2.130** (`cargo install wasm-bindgen-cli --version 0.2.130 --locked`).
 - A Chrome/Chromium binary for the browser check. CI sets `BROWSER_BIN` from `setup-chrome`.
 
 ## Commands (from `.github/workflows/quality.yml` and `package.json`)

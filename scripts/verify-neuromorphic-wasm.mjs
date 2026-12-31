@@ -38,7 +38,7 @@ const onceSentChecks = [
 ].join(' ');
 
 if (!requestedWasmBindgen || !isAbsolute(requestedWasmBindgen)) {
-  throw new Error('WASM_BINDGEN_BIN must be an absolute path to wasm-bindgen-cli 0.2.126.');
+  throw new Error('WASM_BINDGEN_BIN must be an absolute path to wasm-bindgen-cli 0.2.130.');
 }
 
 const wasmBindgen = await realpath(requestedWasmBindgen);
@@ -60,8 +60,8 @@ function run(command, arguments_) {
 
 function requireWasmBindgenVersion() {
   const result = spawnSync(wasmBindgen, ['--version'], { cwd: repository, encoding: 'utf8' });
-  if (result.status !== 0 || result.stdout.trim() !== 'wasm-bindgen 0.2.126') {
-    throw new Error(`wasm-bindgen-cli 0.2.126 is required; found: ${result.stdout?.trim() || result.stderr?.trim() || result.error?.message || 'no executable output'}`);
+  if (result.status !== 0 || result.stdout.trim() !== 'wasm-bindgen 0.2.130') {
+    throw new Error(`wasm-bindgen-cli 0.2.130 is required; found: ${result.stdout?.trim() || result.stderr?.trim() || result.error?.message || 'no executable output'}`);
   }
 }
 

@@ -381,10 +381,9 @@ browser.
   `tower`, `mio`, `socket2`, a native `-sys` crate, C/C++ build tooling, or a
   package that links a native library other than `wasm_bindgen` enters the
   wasm32 graph, or if `corpus-ipc` gains `server`/`zmq`. The `protocol`
-  feature adds two optional direct dependencies, `serde_json =1.0.151` and
-  `sha2 =0.10.9`. Both are already in the locked graph through `corpus-ipc`
-  and `synaptic-wiring`, so the policy pins the adapter itself: in the
-  `default` profile it must not enable `protocol` or depend directly on
+  feature adds two optional direct dependencies, `serde_json =1.0.157` and
+  `sha2 =0.11.3`. The default profile may resolve Serde JSON and SHA-2
+  transitively, but it must not enable `protocol` or depend directly on
   `serde_json`/`sha2`.
 - **Ingress order** (`crates/neuromorphic-adapter/src/protocol.rs`). Every
   step fails closed with a stable reason code and nothing later runs:

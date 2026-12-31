@@ -8,7 +8,7 @@
 # Installs only what this repo's CI and manifests need:
 #   - apt: build-essential, pkg-config, curl, ca-certificates
 #   - Rust 1.99.0 (+rustfmt, clippy) target wasm32-unknown-unknown [default]
-#   - wasm-bindgen-cli 0.2.126 (cargo install --locked)
+#   - wasm-bindgen-cli 0.2.130 (cargo install --locked)
 #   - npm ci (orb Node, checked against engines)
 #   - cargo fetch --locked (crates/neuromorphic-adapter)
 #   - tool directories exposed to later shells (/etc/profile.d + /usr/local/bin links)
@@ -50,9 +50,9 @@ fi
 rustup toolchain install 1.99.0 --profile minimal --component rustfmt --component clippy --target wasm32-unknown-unknown
 rustup default 1.99.0
 
-# quality.yml installs wasm-bindgen-cli 0.2.126 for the wasm adapter checks.
-if ! wasm-bindgen --version 2>/dev/null | grep -q '0\.2\.126'; then
-  cargo install wasm-bindgen-cli --version 0.2.126 --locked
+# quality.yml installs wasm-bindgen-cli 0.2.130 for the wasm adapter checks.
+if [ "$(wasm-bindgen --version 2>/dev/null)" != "wasm-bindgen 0.2.130" ]; then
+  cargo install wasm-bindgen-cli --version 0.2.130 --locked
 fi
 
 # --- Node ---

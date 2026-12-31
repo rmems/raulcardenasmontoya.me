@@ -46,7 +46,7 @@ updates:
     commit-message:
       prefix: "chore(deps)"
     ignore:
-      # Locked to wasm-bindgen-cli 0.2.126 in CI; update by hand together with
+      # Locked to wasm-bindgen-cli 0.2.130 in CI; update by hand together with
       # the CLI pin and a regenerated public/wasm/** (`npm run build:wasm-web`).
       - dependency-name: "wasm-bindgen"
       - dependency-name: "js-sys"
