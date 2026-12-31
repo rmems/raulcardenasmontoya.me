@@ -72,17 +72,20 @@ const featured = projects
   .filter((project) => project.featured && cards[project.slug])
   .sort((a, b) => (order.indexOf(a.slug) + 1 || 99) - (order.indexOf(b.slug) + 1 || 99));
 ---
-<BaseLayout preloadSerif theme="signal" description={`Rust and Python infrastructure for agentic systems, synthetic data, model training, and evaluation: ${counts.crates} published Rust crates, ${counts.datasets} Hugging Face datasets, and a spiking-network demo that runs in your browser.`}>
+<BaseLayout preloadSerif theme="signal" description={`Studying at WGU and experimenting with model training, synthetic data and spiking neural networks. ${counts.crates} published Rust crates, ${counts.datasets} Hugging Face datasets, and a spiking-network demo that runs in your browser.`}>
   <div class="home-lab">
     <NeuromorphicDemo compact journal>
       <div class="hero-heading" slot="heading">
-        <p class="hero-id"><span class="hero-name">{site.fullName}</span><span class="hero-role">AI Engineer · Model training and evaluation</span></p>
+        <p class="hero-id"><span class="hero-name">{site.fullName}</span><span class="hero-role">{site.title} · Model training and experimentation</span></p>
       </div>
-      <h1 id="hero-title">I build infrastructure for agentic systems, synthetic data, and <em>model evaluation.</em></h1>
+      <h1 id="hero-title">An experimental AI research engineer interested in the emergence, adaptation, behavior and reliability of <em>artificial intelligence.</em></h1>
+      <section class="hero-mission" aria-label="Personal research mission">
+        <p>I want to build artificial intelligence that helps people understand themselves, while investigating how intelligence itself emerges, adapts and develops capabilities beyond our expectations.</p>
+        <p>I am driven by curiosity about the unexpected, the possibility of discovery and the belief that understanding intelligence more deeply can improve human lives.</p>
+      </section>
       <div class="hero-actions"><a class="hero-cta hero-cta--primary" href={site.resumePath}>Résumé (PDF) <span aria-hidden="true">↓</span></a><a class="hero-cta hero-cta--secondary" href="/contact/">Contact <span aria-hidden="true">→</span></a></div>
-      <p class="hero-looking"><span class="hero-looking-label">Internships and early-career roles</span> in {site.careerRoles}.</p>
-      <p class="hero-place">Austin metropolitan area</p>
-      <p class="hero-lede">In public so far: {counts.crates} Rust crates on crates.io, {counts.datasets} datasets on Hugging Face, and the spiking network in Fig. 01, which runs in your browser from Rust compiled to WebAssembly.</p>
+      <p class="hero-place">B.S. at WGU · Expected September 2027 · Austin metropolitan area</p>
+      <p class="hero-lede">I train models and build tools for synthetic data and agentic systems in Rust and Python. In public so far: {counts.crates} Rust crates on crates.io, {counts.datasets} datasets on Hugging Face, and the spiking network in Fig. 01, which runs in your browser from Rust compiled to WebAssembly.</p>
     </NeuromorphicDemo>
 
     <p class="proof-bar" aria-label="Proof points">
@@ -113,7 +116,7 @@ const featured = projects
 
     <section class="home-why" aria-labelledby="why-title">
       <div class="home-why-inner">
-        <figure class="home-why-portrait"><img src="/assets/raul-cardenas-montoya-home-512.jpg" srcset="/assets/raul-cardenas-montoya-home-256.jpg 256w, /assets/raul-cardenas-montoya-home-512.jpg 512w" sizes="(max-width: 680px) 8rem, 12rem" width="512" height="512" alt="Raul Cardenas Montoya" loading="lazy" decoding="async" /></figure>
+        <figure class="home-why-portrait"><img src="/assets/raul-cardenas-montoya-work-512.jpg" srcset="/assets/raul-cardenas-montoya-work-256.jpg 256w, /assets/raul-cardenas-montoya-work-512.jpg 512w" sizes="(max-width: 680px) 8rem, 12rem" width="512" height="512" alt="Raul Cardenas Montoya" loading="lazy" decoding="async" /></figure>
         <div>
           <SectionMarker number="02" label="About" />
           <h2 id="why-title">Why I build AI.</h2>

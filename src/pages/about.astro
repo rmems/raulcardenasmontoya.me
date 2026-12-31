@@ -14,21 +14,52 @@ const downloads = (name: string) => {
 };
 ---
 
-<BaseLayout preloadSerif title="About" description={`${site.fullName} is an AI engineer building agentic infrastructure, synthetic data, model training and evaluation tools, and neuromorphic Rust: ${counts.crates} published crates, synthetic-factory, and a WGU B.S. in AI Engineering in progress.`}>
+<BaseLayout preloadSerif title="About" description={`${site.fullName} is an AI Engineering student at WGU working on model training, synthetic data and spiking neural networks, with ${counts.crates} published Rust crates.`}>
   <section class="page-intro" aria-labelledby="about-title">
     <p class="eyebrow">About</p>
     <h1 id="about-title">About {site.fullName}</h1>
-    <p>I'm {site.fullName}, an AI engineer born in Los Angeles and raised in San Marcos, Texas. I build agentic infrastructure, synthetic data, model evaluation, and spiking neural networks in Rust, because I want AI that helps people, not replaces them.</p>
+    <p>I'm {site.fullName}, an AI Engineering student at Western Governors University. I was born in Los Angeles and raised in San Marcos, Texas. I keep coming back to one question. Can AI help people recognize patterns in themselves?</p>
+  </section>
+  <section class="about-research" aria-labelledby="research-title">
+    <h2 id="research-title">What I want to find out</h2>
+    <p>I love the moment before I run an experiment. I’ve changed how a model learns or tried an unfamiliar architecture. Will it pick up a skill I didn’t expect, or learn entirely the wrong thing? Either way, I get to learn something new about intelligence.</p>
+    <div class="research-areas">
+      <div>
+        <h3>Synthetic data research and generation</h3>
+        <p>I use <a href="/work/#synthetic-factory">Synthetic Factory</a> to generate training examples I can replay. I want to see how changing those experiences shapes what a model learns. What changes when models encounter unfamiliar environments or other personalities?</p>
+      </div>
+      <div>
+        <h3>Model training and experimentation</h3>
+        <p>Can intelligence develop capabilities we didn't anticipate? With <a href="/work/#agoge-forger">agoge-forger</a>, I want to try a new task after training and see whether a model learned a general skill or a shortcut that only works in a familiar format.</p>
+      </div>
+      <div>
+        <h3>Neuromorphic and hybrid architectures</h3>
+        <p>Brains learn from signals that arrive over time. My <a href="/work/#neuromorphic-crate-stack">spiking neural network work</a> makes me wonder whether pairing spikes with conventional models could help a system adapt while using less energy.</p>
+      </div>
+    </div>
+    <div class="research-purpose">
+      <p>My original ambition was centered on what artificial intelligence could accomplish. Increasingly, it is about what human beings could become with the assistance of artificial intelligence.</p>
+      <p>I’d love to build a small, affordable model that medical students could run locally. It could help them work through a difficult concept, check their reasoning and discover what they can do on their own. I want tools that earn trust and leave decisions with the learner. Someday, I hope to help doctors and scientists make discoveries, too.</p>
+    </div>
+    <p class="research-credit">Research notes drafted with AI assistance. The passage on ambition is lightly edited from my own writing.</p>
   </section>
   <section class="about-profile" aria-label="Professional background">
-    <figure><picture><source type="image/webp" srcset="/assets/raul-cardenas-montoya-256.webp 256w, /assets/raul-cardenas-montoya-512.webp 512w" sizes="(max-width: 760px) 90vw, 380px" /><img src="/assets/raul-cardenas-montoya-512.jpg" srcset="/assets/raul-cardenas-montoya-256.jpg 256w, /assets/raul-cardenas-montoya-512.jpg 512w" sizes="(max-width: 760px) 90vw, 380px" width="512" height="512" alt="Raul Cardenas Montoya" loading="eager" /></picture><figcaption>Raul Cardenas Montoya, San Marcos, TX.</figcaption></figure>
+    <figure>
+      <picture>
+        <img src="/assets/raul-cardenas-montoya-work-512.jpg"
+          srcset="/assets/raul-cardenas-montoya-work-256.jpg 256w, /assets/raul-cardenas-montoya-work-512.jpg 512w"
+          sizes="(max-width: 760px) min(90vw, 388px), (max-width: 960px) 30vw, 380px"
+          width="512" height="512" alt="Raul Cardenas Montoya" loading="eager" decoding="async" />
+      </picture>
+      <figcaption>Raul Cardenas Montoya, San Marcos, TX.</figcaption>
+    </figure>
     <div class="prose">
       <h2>Why I build AI</h2>
       <p>I didn't take a straight path here. At Austin Community College, Business Administration was only the placeholder major on my enrollment. I was exploring economics, pre-med, and finance while I worked out where to transfer, and my goal after transferring was never business. I later studied Computer Science at Concordia University Texas, then left because I was convinced AI would replace software engineers, and I chose Electrical Engineering at Texas State as the safer bet.</p>
       <p>Working heavily with AI coding agents changed my mind. The bottleneck wasn't writing code; it was knowing whether the code was right. That judgment still requires humans, so I came back to AI directly. I transferred again, this time to AI Engineering at Western Governors University, to build it. The <a href="/manifesto/">manifesto</a> has the longer version.</p>
       <p>In early 2026, a tool I built to clean up bad code deleted a large amount of my neuromorphic computing code. I was devastated and swore I'd never use AI coding agents again. Two hours later, after trying to bring it back myself, I was asking Claude to help. Most of it was gone. When Claude couldn't recover it, I asked ChatGPT Codex to bring it back. Codex told me the code was gone, but insisted on generating it again anyway. I was more than happy to have anything back, even though it was much smaller than what I'd had. The lesson stuck: if code isn't backed up and published, it isn't safe. That's why I push everything to GitHub and publish on crates.io.</p>
       <h2>What I build</h2>
-      <p>Most of what I build is systems that involve artificial intelligence and neuromorphic computing: infrastructure for agentic systems, synthetic data, and model evaluation, as well as spiking neural networks. synthetic-factory is a synthetic-data platform where unknown provenance resolves to blocked and every record replays from its pack, seed, and actions. I've published {counts.datasets} datasets on Hugging Face as of {counts.datasetsAsOf}{counts.factoryDatasets > 0 ? `, ${counts.factoryDatasets} of them from it` : ''}. agoge-forger is a local-first LoRA/QLoRA post-training harness with immutable manifests, split-integrity checks, and leakage detection.</p>
+      <p>I build infrastructure for agentic systems and model evaluation. Synthetic Factory blocks records with unknown provenance and replays each record from its pack, seed and actions. I've published {counts.datasets} datasets on Hugging Face as of {counts.datasetsAsOf}{counts.factoryDatasets > 0 ? `, ${counts.factoryDatasets} of them from it` : ''}. agoge-forger is a local-first LoRA/QLoRA post-training harness with immutable manifests, split-integrity checks, and leakage detection.</p>
       <p>I've published {counts.crates} Rust crates on crates.io as of {counts.cratesAsOf}, including neuromod ({downloads('neuromod')}) and nir-rs ({downloads('nir-rs')}). The spiking-network demo on the homepage runs on four of them. Upstream, I implemented the xAI/Grok provider in agent-afk, and I added Linux support and Devin usage tracking to UsagePal. Both sets of PRs are merged.</p>
       <h2>Education</h2>
       <p>I'm working toward a B.S. in Artificial Intelligence Engineering at Western Governors University, expected September 2027. Before that I took coursework at Texas State University (Electrical Engineering, Spring 2026), Concordia University Texas (Computer Science, Fall 2025), and Austin Community College (2019–2020 and 2024–2025).</p>

@@ -407,7 +407,7 @@ test('the head metadata names one title, one description and one site name', () 
   const layout = read('src/layouts/BaseLayout.astro');
 
   assert.match(layout, /<meta property="og:site_name" content=\{site\.fullName\} \/>/);
-  // The card alt used to hardcode "AI/ML systems engineer", disagreeing with site.title and the JSON-LD jobTitle.
+  // Social card alt text should follow the same student identity as the page title.
   assert.doesNotMatch(layout, /AI\/ML systems engineer/);
   assert.match(layout, /const socialImageAlt = `\$\{site\.fullName\} — \$\{site\.title\}, raulcardenasmontoya\.me`;/);
   assert.equal([...layout.matchAll(/content=\{socialImageAlt\}/g)].length, 2, 'og:image:alt and twitter:image:alt');
@@ -448,11 +448,18 @@ test('every profile URL in the source is a canonical site.social destination (#6
   assert.match(handoff, /Instagram, X and Threads all use `KeepOnSpiking`/);
 });
 
-test('identity carries the AI Engineer title, every profile link, and Person JSON-LD', () => {
+test('identity carries the student title, every profile link, and Person JSON-LD', () => {
   const identity = read('src/data/site.ts');
   const layout = read('src/layouts/BaseLayout.astro');
 
-  assert.match(identity, /title: 'AI Engineer'/);
+  assert.match(identity, /title: 'AI Engineering student'/);
+  assert.match(layout, /affiliation: .*Western Governors University/);
+  assert.doesNotMatch(layout, /jobTitle:/);
+  const home = read('src/pages/index.astro');
+  assert.match(home, /\{site\.title\} · Model training and experimentation/);
+  assert.match(home, /B\.S\. at WGU · Expected September 2027/);
+  assert.match(home, /home-why-portrait.*raul-cardenas-montoya-work-512\.jpg/);
+  assert.doesNotMatch(home + identity + read('src/pages/contact.astro'), /careerRoles|internships|open to relocating|available for work/i);
   assert.match(identity, /x: 'https:\/\/x\.com\/KeepOnSpiking'/);
   assert.match(identity, /cratesio: 'https:\/\/crates\.io\/users\/rmems'/);
   assert.doesNotMatch(identity, /cursor:/);
@@ -472,12 +479,18 @@ test('site.ts has no null placeholders and the résumé PDF ships', () => {
   assert.equal(existsSync(new URL('../public/resume.pdf', import.meta.url)), true);
 });
 
-test('the about page includes a local, accessible portrait', () => {
-  for (const file of ['raul-cardenas-montoya-256.webp', 'raul-cardenas-montoya-512.webp', 'raul-cardenas-montoya-256.jpg', 'raul-cardenas-montoya-512.jpg']) {
-    assert.equal(existsSync(new URL(`../public/assets/${file}`, import.meta.url)), true, file);
+test('the homepage, About, Contact and Work share the same responsive portrait', () => {
+  const small = '/assets/raul-cardenas-montoya-work-256.jpg';
+  const large = '/assets/raul-cardenas-montoya-work-512.jpg';
+  for (const file of [small, large]) {
+    assert.ok(existsSync(new URL('../public' + file, import.meta.url)), file);
   }
-  assert.match(read('src/pages/about.astro'), /<source type="image\/webp" srcset="\/assets\/raul-cardenas-montoya-256\.webp 256w/);
-  assert.match(read('src/pages/about.astro'), /<img src="\/assets\/raul-cardenas-montoya-512\.jpg"/);
+  for (const route of ['index', 'about', 'contact', 'work']) {
+    const page = read('src/pages/' + route + '.astro');
+    assert.ok(page.includes('src="' + large + '"'), route);
+    assert.ok(page.includes('srcset="' + small + ' 256w, ' + large + ' 512w"'), route);
+    assert.doesNotMatch(page, /raul-cardenas-montoya-(256|512)\.(webp|jpg)/);
+  }
   // The width/height attributes would override aspect-ratio without this.
   assert.match(read('src/styles/about.css'), /\.about-profile img \{[^}]*height: auto;/);
   assert.match(read('src/pages/about.astro'), /alt="Raul Cardenas Montoya"/);
@@ -619,7 +632,13 @@ test('the homepage hero hosts the live demo static-first and traces it to its cr
 
   // The hero copy stays in the page and is the first thing in the island.
   assert.match(page, /<NeuromorphicDemo compact journal>\s*<div class="hero-heading" slot="heading">/);
-  assert.match(page, /<h1 id="hero-title">I build infrastructure for agentic systems, synthetic data, and <em>model evaluation\.<\/em><\/h1>/);
+  assert.match(page, /<h1 id="hero-title">An experimental AI research engineer interested in the emergence, adaptation, behavior and reliability of <em>artificial intelligence\.<\/em><\/h1>/);
+  const mission = page.match(/<section class="hero-mission"[^>]*>([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(mission, 'the homepage includes the personal research mission');
+  assert.deepEqual([...mission.matchAll(/<p>(.*?)<\/p>/g)].map(match => match[1]), [
+    'I want to build artificial intelligence that helps people understand themselves, while investigating how intelligence itself emerges, adapts and develops capabilities beyond our expectations.',
+    'I am driven by curiosity about the unexpected, the possibility of discovery and the belief that understanding intelligence more deeply can improve human lives.',
+  ]);
   // The two actions: the résumé (the primary) and the contact route that
   // carries the address, each with its own class.
   assert.match(page, /<div class="hero-actions"><a class="hero-cta hero-cta--primary" href=\{site\.resumePath\}/);
@@ -1152,11 +1171,18 @@ test('Evidence and Notes stay out of the nav until they have published entries; 
 test('the about page is first person and the main pages carry their own meta descriptions', () => {
   const about = read('src/pages/about.astro');
   assert.match(about, /<h1 id="about-title">About \{site\.fullName\}<\/h1>/);
-  assert.match(about, /<p>I'm \{site\.fullName\}, an AI engineer born in Los Angeles and raised in San Marcos, Texas/);
+  assert.match(about, /<p>I'm \{site\.fullName\}, an AI Engineering student at Western Governors University/);
+  assert.match(about, /born in Los Angeles and raised in San Marcos, Texas/);
   assert.match(about, /import '\.\.\/styles\/about\.css';/);
   const headings = [...about.matchAll(/<h2>([^<]+)<\/h2>/g)].map((match) => match[1]);
   assert.deepEqual(headings, ['Why I build AI', 'What I build', 'Education', 'Tools and contact']);
-  assert.match(about, /description=\{`\$\{site\.fullName\} is an AI engineer building/);
+  assert.match(about, /description=\{`\$\{site\.fullName\} is an AI Engineering student at WGU/);
+  const areas = [...about.matchAll(/<h3>([^<]+)<\/h3>/g)].map(match => match[1]);
+  assert.deepEqual(areas, [
+    'Synthetic data research and generation',
+    'Model training and experimentation',
+    'Neuromorphic and hybrid architectures',
+  ]);
   assert.match(about, /Western Governors University, expected September 2027/);
   assert.match(about, /Texas State University \(Electrical Engineering, Spring 2026\), Concordia University Texas \(Computer Science, Fall 2025\), and Austin Community College \(2019–2020 and 2024–2025\)/);
   assert.doesNotMatch(about, /Concordia Texas University|2023/);
@@ -1194,7 +1220,7 @@ test('the manifesto page publishes the full essay with typographic apostrophes, 
   assert.match(manifesto, /Now, I am not a doomer/);
   assert.match(manifesto, /I’ll tell you the truth I have: there’s still a place for you\. I found mine on the fourth try\./);
   assert.match(manifesto, /My hope/);
-  assert.match(manifesto, /What I’ll hold to as an AI Engineer/);
+  assert.match(manifesto, /What I’ll hold to as an AI Engineering student/);
 
   // Principles point at existing proof targets and preserve list semantics in Safari VoiceOver.
   assert.match(manifesto, /<ol class="manifesto-principles" role="list">/);

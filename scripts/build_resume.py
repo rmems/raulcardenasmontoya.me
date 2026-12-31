@@ -199,11 +199,11 @@ def emit_header(pdf):
     pdf.set_text_color(*INK)
     pdf.cell(pdf.w - 88, 19, "Raul Cardenas Montoya", new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("DS", "", 9)
-    pdf.cell(pdf.w - 88, 11, "AI Engineer (Intern / Junior)  |  ML Infrastructure Engineer — Model Evaluation & Synthetic Data",
+    pdf.cell(pdf.w - 88, 11, "AI Engineering student at WGU  |  Model training and experimentation",
              new_x="LMARGIN", new_y="NEXT")
     pdf.set_font("DS", "", 8.5)
     pdf.write_html(
-        'Austin metropolitan area · open to relocation · '
+        'Austin metropolitan area · '
         '<a href="mailto:montoyaraul34@gmail.com">montoyaraul34@gmail.com</a>')
     pdf.ln(9)
     pdf.write_html(
@@ -216,9 +216,8 @@ def emit_header(pdf):
 
 def emit_summary(pdf, c):
     heading(pdf, "Summary")
-    para(pdf, f"AI Engineer building ML infrastructure for agentic systems, synthetic data, and model evaluation in "
-         f"Rust and Python. Finishing a B.S. in AI Engineering at WGU (expected Sept 2027) and available for "
-         f"internships and junior roles now. Author of {len(c['crates'])} published Rust crates "
+    para(pdf, f"AI Engineering student at Western Governors University (expected Sept 2027). I build ML infrastructure "
+         f"for model training, synthetic data, and agentic systems in Rust and Python. Author of {len(c['crates'])} published Rust crates "
          f"({c['crates_total']:,} downloads) and {c['datasets']} public Hugging Face datasets. Merged contributor "
          f"to externally maintained open-source projects ({c['merged_prs']} merged PRs). "
          f"(Counts as of {c['as_of']}.)")

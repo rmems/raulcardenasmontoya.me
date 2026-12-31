@@ -65,7 +65,9 @@
   row-gap: 0;
   align-items: start;
   min-height: 0;
-  padding: clamp(2.5rem, 5vw, 4rem) 0 clamp(1.8rem, 3vw, 2.4rem);
+  /* Let spacing expand gradually as the viewport gains height. */
+  --hero-room: max(0px, 10vh - 4.6rem);
+  padding: min(0.65rem + 2.5 * var(--hero-room), 5vw, 4rem) 0 clamp(1.8rem, 3vw, 2.4rem);
   border-bottom: 1px solid var(--ink);
 }
 
@@ -242,7 +244,7 @@
 }
 
 /* ---------- Copy ---------- */
-.live-hero--journal .hero-id { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; margin: 0 0 1.6rem; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.live-hero--journal .hero-id { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; margin: 0 0 min(0.45rem + var(--hero-room), 1.6rem); color: var(--muted); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
 .live-hero--journal .hero-name { display: none; }
 .live-hero--journal .hero-role { color: var(--muted); }
 .live-hero--journal .hero-role::before { display: none; }
@@ -251,7 +253,13 @@
   margin: 0;
   color: var(--ink);
   font-family: var(--serif);
-  font-size: clamp(2.6rem, 4vw, 3.75rem);
+  /* Scale from a 2.6rem tablet headline, with a continuous adjustment for
+     narrower or shorter screens so zoom never drops a breakpoint floor. */
+  --title-width-size: max(1.4rem, 2.6rem + (100vw - 768px) / 25);
+  --title-floor: clamp(1.4rem, 0.1rem + 4.45vw, 2.1rem);
+  --title-height-size: clamp(var(--title-floor), 2.6rem + (100vh - 620px) / 18, 2.75rem);
+  font-size: min(var(--title-width-size), var(--title-height-size));
+  overflow-wrap: anywhere;
   font-weight: 400;
   letter-spacing: -0.015em;
   line-height: 1.06;
@@ -266,17 +274,26 @@
   font-style: italic;
 }
 
-.live-hero--journal .hero-lede { max-width: 32rem; margin: 1.5rem 0 0; color: var(--ink); font-size: 1.15rem; line-height: 1.55; }
+.live-hero--journal .hero-mission {
+  max-width: 55ch;
+  margin-top: 1.25rem;
+  border-inline-start: 2px solid var(--j-red);
+  padding-inline-start: 1rem;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.live-hero--journal .hero-mission p { margin: 0; }
+.live-hero--journal .hero-mission p + p { margin-top: 0.75rem; }
 
-.live-hero--journal .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 1.8rem; margin: 1.8rem 0 0; }
+.live-hero--journal .hero-lede { max-width: 32rem; margin: 1.5rem 0 0; color: var(--muted); font-size: 1rem; line-height: 1.55; }
+
+.live-hero--journal .hero-actions { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.6rem 1.8rem; margin: min(0.6rem + var(--hero-room), 1.8rem) 0 0; }
 .hero-cta { font-family: var(--serif); font-size: 1.2rem; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.25em; }
 .hero-cta--primary { color: var(--ink); font-weight: 600; text-decoration-color: var(--j-red); text-decoration-thickness: 2px; }
 .hero-cta--secondary { color: var(--muted); }
 .hero-cta:hover { color: var(--j-red); }
 .hero-cta:focus-visible { outline: 2px solid var(--j-red); outline-offset: 3px; }
 
-.live-hero--journal .hero-looking { margin: 1.8rem 0 0; padding-top: 1rem; border-top: 1px solid var(--j-rule); color: var(--ink); font-family: var(--mono); font-size: 0.8rem; line-height: 1.6; }
-.live-hero--journal .hero-looking-label { margin-right: 0.6rem; padding: 0; border: 0; color: var(--j-red); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
 .live-hero--journal .hero-place { margin: 0.4rem 0 0; color: var(--muted); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em; }
 
 /* ---------- Dark: same page, ink ground ---------- */
@@ -315,12 +332,9 @@
   .live-hero--journal .hero-live > .hero-text { display: block; order: 0; }
   .live-hero--journal .hero-live > .hero-heading,
   .live-hero--journal .hero-live > .hero-mesh { order: 0; }
-  .live-hero--journal .hero.hero-live { padding-top: 1.75rem; }
-  .live-hero--journal .hero.hero-live h1 { font-size: min(9.6vw, 2.6rem); }
-  .live-hero--journal .hero-id { margin-bottom: 0.8rem; }
-  .live-hero--journal .hero-actions { margin-top: 0.7rem; }
-  .live-hero--journal .hero-looking { margin-top: 0.65rem; padding-top: 0.55rem; }
-  .live-hero--journal .hero-lede { font-size: 1.05rem; }
+  .live-hero--journal .hero.hero-live { padding-top: min(0.65rem + var(--hero-room), 1.75rem); }
+  .live-hero--journal .hero-id { margin-bottom: min(0.45rem + var(--hero-room), 0.8rem); }
+  .live-hero--journal .hero-actions { margin-top: min(0.6rem + var(--hero-room), 0.7rem); }
   /* Callouts would crowd the ring at this size; the caption carries them. */
   .live-hero--journal .hero-callouts { display: none; }
   .live-hero--journal .hero-mesh-static,
@@ -331,11 +345,16 @@
   .live-hero--journal[data-controls='on'] .hero-live > .hero-mesh { margin-top: 0; }
 }
 
-@media (max-width: 350px) {
-  .live-hero--journal .hero.hero-live { padding-top: 0.65rem; }
-  .live-hero--journal .hero-id { margin-bottom: 0.45rem; }
-  .live-hero--journal .hero.hero-live h1 { font-size: 8.5vw; }
-  .live-hero--journal .hero-looking { line-height: 1.4; }
+/* Keep résumé and contact links in reach on short screens. */
+@media (max-height: 780px),
+       (max-width: 400px) and (max-height: 820px),
+       (min-width: 901px) and (max-width: 1152px) {
+  .live-hero--journal .hero-live > .hero-text {
+    display: flex;
+    flex-direction: column;
+  }
+  .live-hero--journal .hero-text > .hero-mission { order: 4; }
+  .live-hero--journal .hero-text > .hero-lede { order: 5; }
 }
 
 @media (forced-colors: active) {

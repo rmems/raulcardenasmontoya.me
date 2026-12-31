@@ -1,9 +1,8 @@
 export const site = {
   name: 'Raul Cardenas Montoya',
   fullName: 'Raul Cardenas Montoya',
-  title: 'AI Engineer',
-  careerRoles: 'AI/ML engineering (training, post-training, evaluation), research engineering, data and software engineering, ML infrastructure/MLOps, and QA automation (SDET)',
-  description: 'Raul Cardenas Montoya — AI Engineer. AI/ML systems engineering across agentic systems, GPU compute, neuromorphic research, and reproducible software.',
+  title: 'AI Engineering student',
+  description: 'Raul Cardenas Montoya — AI Engineering student at Western Governors University. I train models and experiment with synthetic data, agentic systems and spiking neural networks.',
   email: 'montoyaraul34@gmail.com',
   social: {
     github: 'https://github.com/rmems',

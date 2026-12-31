@@ -205,8 +205,6 @@ body.theme-signal,
   -webkit-text-fill-color: currentColor;
 }
 
-.hero-looking { margin: 1.8rem 0 0; color: var(--hero-paper); font-family: var(--mono); font-size: 0.85rem; line-height: 1.6; }
-.hero-looking-label { margin-right: 0.6rem; padding: 0.1rem 0.4rem; border: 1px solid var(--signal); border-radius: 0.2rem; color: var(--signal); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; }
 .hero-place { margin: 0.5rem 0 0; color: var(--hero-muted); font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.04em; }
 .live-hero--backdrop .hero-actions { margin-top: 2rem; }
 body.theme-signal .live-hero--backdrop .button-primary { border-color: var(--signal); color: var(--hero-ink); background: var(--signal); }
@@ -405,7 +403,7 @@ body.theme-signal .live-hero--backdrop .button-secondary:hover { color: var(--si
 
 .home-why-inner { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(1.5rem, 4vw, 3.5rem); }
 .home-why-portrait { margin: 0; }
-.home-why-portrait img { display: block; width: min(clamp(7rem, 14vw, 12rem), 100%); height: auto; border-radius: 50%; filter: grayscale(0.35) contrast(1.05); }
+.home-why-portrait img { display: block; width: min(clamp(7rem, 14vw, 12rem), 100%); height: auto; border-radius: 50%; }
 .home-why .section-marker { color: var(--hero-paper); }
 .home-why .section-marker-number { color: var(--signal); }
 .home-why .section-marker-slash { color: var(--hero-muted); }
