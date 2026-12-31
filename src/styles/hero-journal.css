@@ -256,7 +256,7 @@
   /* Scale from a 2.6rem tablet headline, with a continuous adjustment for
      narrower or shorter screens so zoom never drops a breakpoint floor. */
   --title-width-size: max(1.4rem, 2.6rem + (100vw - 768px) / 25);
-  --title-floor: clamp(1.4rem, 2.1rem + (100vw - 720px) / 17, 2.1rem);
+  --title-floor: clamp(1.4rem, 0.1rem + 4.45vw, 2.1rem);
   --title-height-size: clamp(var(--title-floor), 2.6rem + (100vh - 620px) / 18, 2.75rem);
   font-size: min(var(--title-width-size), var(--title-height-size));
   overflow-wrap: anywhere;

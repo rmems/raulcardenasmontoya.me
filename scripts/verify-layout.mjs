@@ -254,19 +254,19 @@ async function checkCareerLinks(page, origin, failures, width, height) {
 }
 
 // Model desktop zoom by scaling the CSS viewport and pixel density together.
-async function checkHeadlineZoom(page, failures) {
+async function checkHeadlineZoom(page, failures, { width, height, minimumGrowth }) {
   try {
     const sizes = [];
     for (const zoom of [1, 1.25, 1.75, 2]) {
       await page.send('Emulation.setDeviceMetricsOverride', {
-        width: Math.round(1440 / zoom), height: Math.round(800 / zoom), deviceScaleFactor: zoom, mobile: false,
+        width: Math.round(width / zoom), height: Math.round(height / zoom), deviceScaleFactor: zoom, mobile: false,
       });
       const fontSize = await page.evaluate("parseFloat(getComputedStyle(document.querySelector('#hero-title')).fontSize)");
       sizes.push(fontSize * zoom);
     }
     const grows = sizes.every((size, index) => index === 0 || size >= sizes[index - 1]);
-    if (!grows || sizes.at(-1) < 1.5 * sizes[0]) {
-      failures.push(`Homepage headline shrank or grew less than 50% across 100%, 125%, 175%, 200% zoom: ${sizes.join(' → ')}px`);
+    if (!grows || sizes.at(-1) < minimumGrowth * sizes[0]) {
+      failures.push(`Homepage headline at ${width}x${height} shrank or failed to reach ${minimumGrowth} times its original size across 100%, 125%, 175%, 200% zoom: ${sizes.join(' → ')}px`);
     }
   } catch (error) {
     throw new Error('Could not measure homepage headline across the zoom breakpoint', { cause: error });
@@ -300,7 +300,8 @@ async function main() {
     for (const [width, height] of careerViewports) {
       await checkCareerLinks(page, origin, failures, width, height);
     }
-    await checkHeadlineZoom(page, failures);
+    await checkHeadlineZoom(page, failures, { width: 1440, height: 800, minimumGrowth: 1.5 });
+    await checkHeadlineZoom(page, failures, { width: 1280, height: 720, minimumGrowth: 1.25 });
     const measurements = [];
     const paths = await builtPagePaths(dist);
     for (const path of paths) {
