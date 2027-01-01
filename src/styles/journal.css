@@ -1,0 +1,149 @@
+.journal {
+  padding-block: clamp(3rem, 7vw, 6rem) 1rem;
+  overflow-wrap: anywhere;
+}
+
+.journal h1,
+.journal h2,
+.journal-archive,
+.journal-article h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.journal h1 { font-size: clamp(3rem, 8.5vw, 7.5rem); }
+.journal h1 em { color: var(--accent); }
+.journal-intro { max-width: 48ch; margin: 1rem 0 2.5rem; font-size: 1.12rem; }
+
+.journal-lead,
+.journal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.5rem, 5vw, 4rem);
+}
+
+.journal-lead {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: center;
+  padding: clamp(1.25rem, 4vw, 3.5rem);
+  border-block: 1px solid var(--ink);
+  background: var(--surface-raised);
+}
+
+.journal article { position: relative; }
+.journal article:focus-within { outline: 2px solid var(--accent); outline-offset: 5px; }
+.journal h2 { font-size: clamp(1.9rem, 3.3vw, 3.2rem); }
+.journal-lead h2 { font-size: clamp(2.25rem, 4.5vw, 4.5rem); }
+.journal h2 a { text-decoration: none; }
+.journal h2 a::after { position: absolute; inset: 0; content: ""; }
+.journal h2 a:is(:hover, :focus-visible) { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; }
+.journal article p:last-child { margin: 1rem 0 0; max-width: 46ch; }
+.journal figure { margin: 0; }
+.journal figcaption { font: 0.8rem var(--mono); color: var(--muted); }
+.journal ol { padding: 0; margin: 1rem 0 0; list-style-position: inside; }
+.journal li { padding-block: 0.4rem; border-top: 1px solid var(--line); }
+.journal li::marker { font-family: var(--mono); color: var(--accent); }
+.journal li:last-child { color: var(--teal-text); font: italic 1.6rem/1.25 var(--serif); }
+.journal-grid { margin-top: 2rem; }
+.journal-entry { border-top: 1px solid var(--line-strong); padding-block: 1.4rem; }
+.journal-entry .eyebrow { color: var(--teal-text); }
+.journal-archive { margin: 4rem 0 1.25rem; font-size: clamp(2rem, 4vw, 3rem); }
+.journal-article { margin-inline: auto; overflow-wrap: anywhere; }
+.journal-article h1 { font-size: clamp(2.4rem, 6vw, 5rem); }
+.journal-article .note-body { padding-bottom: 2rem; }
+.journal-article blockquote {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border-inline-start: 3px solid var(--teal-text);
+  background: var(--surface-raised);
+  font: italic 1.4rem/1.4 var(--serif);
+}
+.journal-article blockquote p:last-child { margin-bottom: 0; }
+.journal-credit {
+  max-width: 40rem;
+  margin-top: 1.75rem;
+  padding-inline-start: 1rem;
+  border-inline-start: 3px solid var(--accent);
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.journal-credit strong { color: var(--ink); }
+.journal-credit p { margin: 0.35rem 0 0; }
+
+@media (max-width: 760px) {
+  .journal-lead, .journal-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.journal-article .driver-pair {
+  margin: 1.8rem 0 2rem;
+  padding-block: .9rem 1.15rem;
+  border-block: 1px solid var(--line-strong);
+}
+.journal-article .driver-pair figcaption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .35rem .75rem;
+  margin-bottom: .85rem;
+}
+.journal-article .driver-pair figcaption em {
+  font: italic 500 clamp(1.35rem, 3vw, 1.95rem)/1.1 var(--serif);
+  color: var(--ink);
+}
+.journal-article .driver-pair figcaption span {
+  color: var(--teal-text);
+  font: 600 .73rem/1.45 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.journal-article .driver-frames {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: clamp(.5rem, 1.4vw, 1rem);
+}
+.journal-article .driver-frames .portrait {
+  aspect-ratio: 3 / 4;
+  position: relative;
+  overflow: hidden;
+  background: var(--paper-deep);
+}
+.journal-article .driver-pair .portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  position: absolute;
+  margin: 0;
+}
+.journal-article .driver-frames .driver-label {
+  margin: .8rem 0 0;
+  font: 500 clamp(1.08rem, 2vw, 1.45rem)/1.15 var(--serif);
+  color: var(--ink);
+}
+.journal-article .driver-frames .driver-label span {
+  display: block;
+  font: 600 .7rem/1.4 var(--mono);
+  color: var(--muted);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  margin-bottom: .3rem;
+}
+.journal-article .driver-pair .driver-frames > div:first-child img {
+  width: 120%;
+  max-width: none;
+  height: 120%;
+  left: 0;
+  top: -4%;
+}
+.journal-article .driver-pair .driver-frames > div:last-child img {
+  width: 150%;
+  max-width: none;
+  height: 150%;
+  left: -25%;
+  top: -25%;
+}

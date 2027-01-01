@@ -1,9 +1,14 @@
 ---
+import { getEntry } from 'astro:content';
+import { previewJournal } from '../data/journal';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { loadCrates, crateByName } from '../artifacts/crates';
 import { loadSiteCounts } from '../artifacts/counts';
 import { site } from '../data/site';
 import '../styles/about.css';
+
+const swarm = await getEntry('notes', 'cursor-swarm-day');
+const showSwarm = swarm && (!swarm.data.draft || (previewJournal && swarm.data.journal));
 
 // Counts and download numbers come from the dated snapshots, never from the copy.
 const [counts, crates] = await Promise.all([loadSiteCounts(), loadCrates()]);
@@ -58,6 +63,11 @@ const downloads = (name: string) => {
       <p>I didn't take a straight path here. At Austin Community College, Business Administration was only the placeholder major on my enrollment. I was exploring economics, pre-med, and finance while I worked out where to transfer, and my goal after transferring was never business. I later studied Computer Science at Concordia University Texas, then left because I was convinced AI would replace software engineers, and I chose Electrical Engineering at Texas State as the safer bet.</p>
       <p>Working heavily with AI coding agents changed my mind. The bottleneck wasn't writing code; it was knowing whether the code was right. That judgment still requires humans, so I came back to AI directly. I transferred again, this time to AI Engineering at Western Governors University, to build it. The <a href="/manifesto/">manifesto</a> has the longer version.</p>
       <p>In early 2026, a tool I built to clean up bad code deleted a large amount of my neuromorphic computing code. I was devastated and swore I'd never use AI coding agents again. Two hours later, after trying to bring it back myself, I was asking Claude to help. Most of it was gone. When Claude couldn't recover it, I asked ChatGPT Codex to bring it back. Codex told me the code was gone, but insisted on generating it again anyway. I was more than happy to have anything back, even though it was much smaller than what I'd had. The lesson stuck: if code isn't backed up and published, it isn't safe. That's why I push everything to GitHub and publish on crates.io.</p>
+      <p>
+        Sometimes I start with a question I can’t shake. Follow those detours in <a href="/notes/">my notes</a>{showSwarm
+          ? <span> or start with <a href="/notes/cursor-swarm-day/">the day I tried to keep up with a swarm of coding agents</a>.</span>
+          : '.'}
+      </p>
       <h2>What I build</h2>
       <p>I build infrastructure for agentic systems and model evaluation. Synthetic Factory blocks records with unknown provenance and replays each record from its pack, seed and actions. I've published {counts.datasets} datasets on Hugging Face as of {counts.datasetsAsOf}{counts.factoryDatasets > 0 ? `, ${counts.factoryDatasets} of them from it` : ''}. agoge-forger is a local-first LoRA/QLoRA post-training harness with immutable manifests, split-integrity checks, and leakage detection.</p>
       <p>I've published {counts.crates} Rust crates on crates.io as of {counts.cratesAsOf}, including neuromod ({downloads('neuromod')}) and nir-rs ({downloads('nir-rs')}). The spiking-network demo on the homepage runs on four of them. Upstream, I implemented the xAI/Grok provider in agent-afk, and I added Linux support and Devin usage tracking to UsagePal. Both sets of PRs are merged.</p>

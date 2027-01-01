@@ -1,8 +1,32 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-export async function getStaticPaths() { const notes = await getCollection('notes', ({ data }) => !data.draft); return notes.map((note) => ({ params: { slug: note.id }, props: { note } })); }
+import { journalDrafts } from '../../data/journal';
+import '../../styles/journal.css';
+
+export async function getStaticPaths() {
+  const notes = await getCollection('notes', ({ data }) => !data.draft);
+  return [...notes, ...await journalDrafts()].map(note => ({ params: { slug: note.id }, props: { note } }));
+}
 const { note } = Astro.props;
 const { Content } = await render(note);
 ---
-<BaseLayout title={note.data.title} description={note.data.description}><article class="note-article"><header><p class="eyebrow">Note · {note.data.published.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}</p><h1>{note.data.title}</h1><p>{note.data.description}</p></header><div class="note-body"><Content /></div></article></BaseLayout>
+<BaseLayout title={note.data.title} description={note.data.description} noindex={note.data.draft}>
+  <article class:list={['note-article', { 'journal-article': note.data.journal }]}>
+    <header>
+      <p class="eyebrow">
+        {note.data.journal ?? 'Note'} · {note.data.draft ? 'Draft for review' : note.data.published.toLocaleDateString('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' })}
+      </p>
+      <h1>{note.data.title}</h1>
+      <p>{note.data.description}</p>
+    </header>
+    {note.data.journal && note.data.firstDraftBy && (
+      <aside class="journal-credit" aria-label="Writing credit">
+        <strong>First draft by {note.data.firstDraftBy}, guided by Raul.</strong>
+        {!note.data.humanRewriteComplete && <p>Raul plans to rewrite this in his own voice. That gives us a little human–AI experiment of our own. How many of my commas will survive?</p>}
+      </aside>
+    )}
+    <div class="note-body"><Content /></div>
+    {note.data.journal && <a class="text-link" href="/notes/">Back to the research journal</a>}
+  </article>
+</BaseLayout>
